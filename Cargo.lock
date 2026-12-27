@@ -1719,6 +1719,7 @@ dependencies = [
  "ref-credential-broker",
  "ref-cusum",
  "ref-decision-hygiene",
+ "ref-dempster-shafer",
  "ref-dendritic",
  "ref-dense-assoc",
  "ref-device-discovery",
@@ -1839,6 +1840,7 @@ dependencies = [
  "ref-serpentina",
  "ref-shap",
  "ref-sheaf-cohomology",
+ "ref-simhash",
  "ref-slop-scan",
  "ref-sparse-wta",
  "ref-ssim",
@@ -1853,6 +1855,7 @@ dependencies = [
  "ref-thanatosis",
  "ref-time-oracle",
  "ref-tri-conduit",
+ "ref-trigram-search",
  "ref-tropical-belief",
  "ref-tropical-maxplus",
  "ref-truth-store",
@@ -2665,6 +2668,16 @@ dependencies = [
 
 [[package]]
 name = "ref-decision-hygiene"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-dempster-shafer"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3989,6 +4002,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-simhash"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-slop-scan"
 version = "0.1.0"
 
@@ -4116,6 +4140,16 @@ dependencies = [
 
 [[package]]
 name = "ref-tri-conduit"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-trigram-search"
 version = "1.0.0"
 dependencies = [
  "organelle-host",

@@ -81,6 +81,9 @@ ref-capability-gap = { path = "../ref-capability-gap" }
 ref-periodicity = { path = "../ref-periodicity" }
 ref-subsequence-mining = { path = "../ref-subsequence-mining" }
 ref-bounded-capture = { path = "../ref-bounded-capture" }
+ref-trigram-search = { path = "../ref-trigram-search" }
+ref-simhash = { path = "../ref-simhash" }
+ref-dempster-shafer = { path = "../ref-dempster-shafer" }
 ref-bayes = { path = "../ref-bayes" }
 ref-fold-change = { path = "../ref-fold-change" }
 ref-doomsday = { path = "../ref-doomsday" }
