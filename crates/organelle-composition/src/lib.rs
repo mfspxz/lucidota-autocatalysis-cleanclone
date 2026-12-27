@@ -80,7 +80,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 196] = [
+pub const FULL36_CODONS: [&str; 197] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -110,12 +110,13 @@ pub const FULL36_CODONS: [&str; 196] = [
     "bm", "bf", "al", // wave4 cap304-306: bm25/benford/allen-interval
     "lx", "cn", "uv", "mg", "tw", // pn143: vendored lucidota-core/canon/validator/recursive-repr/twotier
     "hi", "lo", "sj", // wave5 cap307-309: hits/lof/subjective-logic
+    "de", // night lane W rows49/50: fabric-dispatch durable effects + orphan recovery
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 183] = [
+pub const FULL_ONLY_CODONS: [&str; 184] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
@@ -132,6 +133,7 @@ pub const FULL_ONLY_CODONS: [&str; 183] = [
     "bm", "bf", "al", // wave4 cap304-306
     "lx", "cn", "uv", "mg", "tw", // pn143 vendored real implementations
     "hi", "lo", "sj", // wave5 cap307-309
+    "de", // night lane W rows49/50
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -808,6 +810,16 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         // sl: slop-scan behind the membrane (Q6); CLI bin remains
         // for file-based exit-code gating, same scanner.
         reg!("sl", slop::organelle());
+        // de: fabric-dispatch durable effect log + orphan recovery
+        // (rows 49/50). State files sit beside the host-configured pl
+        // ledger (approved write root); every call re-approves them
+        // through the host membrane. Write ops gated de.write.
+        reg!(
+            "de",
+            fabric_dispatch::organelle::organelle_with_state_dir(
+                fabric_dispatch::organelle::state_dir_beside(pl_ledger),
+            )
+        );
     }
     // Ontology judge last in both profiles. Production: empty or
     // provisioned store. Fixture only via build_fixture_host.

@@ -223,6 +223,8 @@ canon = { path = "../canon" }
 cute-city-validator = { path = "../cute-city-validator" }
 recursive-repr = { path = "../recursive-repr" }
 twotier = { path = "../twotier" }
+# de: fabric-dispatch durable effect log + orphan recovery (rows 49/50).
+fabric-dispatch = { path = "../fabric-dispatch" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
