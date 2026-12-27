@@ -215,6 +215,11 @@ members = [
     "crates/ref-abba-discipline",
     "crates/ref-krampus-stickers",
     "crates/ref-model-vram",
+    "crates/lucidota-core",
+    "crates/canon",
+    "crates/cute-city-validator",
+    "crates/recursive-repr",
+    "crates/twotier",
 ]
 resolver = "2"
 

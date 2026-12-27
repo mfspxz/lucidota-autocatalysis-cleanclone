@@ -214,6 +214,12 @@ ref-typed-commit = { path = "../ref-typed-commit" }
 organelle-manifest = { workspace = true }
 workflow-organelle = { path = "../workflow-organelle" }
 ref-slop-scan = { path = "../ref-slop-scan" }
+# Registry pn143 lane: vendored real implementations (not ports).
+lucidota-core = { path = "../lucidota-core" }
+canon = { path = "../canon" }
+cute-city-validator = { path = "../cute-city-validator" }
+recursive-repr = { path = "../recursive-repr" }
+twotier = { path = "../twotier" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

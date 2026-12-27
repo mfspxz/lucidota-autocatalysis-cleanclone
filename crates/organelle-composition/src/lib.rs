@@ -80,7 +80,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 188] = [
+pub const FULL36_CODONS: [&str; 193] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -108,12 +108,13 @@ pub const FULL36_CODONS: [&str; 188] = [
     "cy", "sm", "bt", // wave2 lane3 cap298-300
     "tg", "sx", "ds", // wave3 laneA cap301-303: trigram-search/simhash/dempster-shafer
     "bm", "bf", "al", // wave4 cap304-306: bm25/benford/allen-interval
+    "lx", "cn", "uv", "mg", "tw", // pn143: vendored lucidota-core/canon/validator/recursive-repr/twotier
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 175] = [
+pub const FULL_ONLY_CODONS: [&str; 180] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
@@ -128,6 +129,7 @@ pub const FULL_ONLY_CODONS: [&str; 175] = [
     "cy", "sm", "bt", // wave2 lane3 cap298-300: periodicity/subsequence-mining/bounded-capture
     "tg", "sx", "ds", // wave3 laneA cap301-303
     "bm", "bf", "al", // wave4 cap304-306
+    "lx", "cn", "uv", "mg", "tw", // pn143 vendored real implementations
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -788,6 +790,12 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("bm", ref_bm25::organelle());
         reg!("bf", ref_benford::organelle());
         reg!("al", ref_allen_interval::organelle());
+        // pn143: vendored real implementations (registry rows 38-41,72,205,206,253).
+        reg!("lx", lucidota_core::organelle::organelle());
+        reg!("cn", canon::organelle::organelle());
+        reg!("uv", cute_city_validator::organelle::organelle());
+        reg!("mg", recursive_repr::organelle::organelle());
+        reg!("tw", twotier::organelle::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
         // Replaces the organelle-mcp island (no grants/receipts);
         // evaluate_preset/preset_list now grant+receipt gated.
