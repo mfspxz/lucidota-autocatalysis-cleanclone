@@ -1,8 +1,12 @@
 //! Commercial-audit fixture E2E (controlled local fixture only; no
 //! production-readiness claim). One lifecycle demonstrating together:
-//! scoped MCP discovery, crash-safe execution + restart reconciliation,
-//! independent signed-anchor verification, exact model-pin refusal of
-//! substitution, durable denial + single-use replay evidence.
+//! scoped MCP discovery, restart reconciliation (graceful stop in the
+//! lifecycle test; real SIGKILL crash in
+//! `commercial_audit_fixture_crash_sigkill_restart`, which re-execs
+//! this test binary as a child, kills it with no shutdown/drop, and
+//! reconciles over the same durable logs), independent signed-anchor
+//! verification, exact model-pin refusal of substitution, durable
+//! denial + single-use replay evidence.
 
 use e2e_consumer::{
     anchor_from_log, append, mint, sign_anchor, verify_claim_proven, Claim, VerifyLevel,
@@ -171,9 +175,10 @@ fn commercial_audit_fixture_lifecycle() {
     assert_ne!(status, 200);
     assert!(!denied["receipt"].as_str().unwrap().is_empty());
 
-    // 4. Crash/restart reconciliation: drop + rebuild over same durable
-    //    logs; spent single-use grant replay denied; idempotent retry
-    //    with fresh grant duplicates nothing.
+    // 4. Graceful-stop/restart reconciliation: shutdown + drop +
+    //    rebuild over same durable logs; spent single-use grant
+    //    replay denied; idempotent retry with fresh grant duplicates
+    //    nothing. (Ungraceful SIGKILL crash: separate test below.)
     srv.stop();
     let srv = start(&dir);
     let (status, replay) = append(&srv.base, Some(&single), "auditor", &ledger_s,
@@ -205,4 +210,104 @@ fn commercial_audit_fixture_lifecycle() {
     let (_r, level) = verify_claim_proven(&dir.join("receipts.log"), &claim, &signed, ANCHOR_KEY).unwrap();
     assert_eq!(level, VerifyLevel::Proven);
     assert!(verify_claim_proven(&dir.join("receipts.log"), &claim, &signed, [3u8; 32]).is_err());
+}
+
+const CRASH_CHILD_ENV: &str = "COMMERCIAL_AUDIT_FIXTURE_CRASH_CHILD_DIR";
+
+fn crash_finding() -> serde_json::Value {
+    serde_json::json!({
+        "kind": "commercial-audit-fixture-crash",
+        "subject": "intake/subject.txt",
+        "finding": "fixture-only deterministic check",
+    })
+}
+
+/// Residual 29: the lifecycle test's `Server::stop` is graceful
+/// (shutdown + drop + sleep) — it never exercised a crash. This
+/// test re-execs the test binary as a child process that appends
+/// under a single-use grant, signals readiness, and parks; the
+/// parent SIGKILLs it (no shutdown, no drop, no flush handlers),
+/// then rebuilds over the same durable logs and proves restart
+/// reconciliation: spent grant replay denied, idempotent retry
+/// duplicates nothing, receipt chain intact.
+#[test]
+fn commercial_audit_fixture_crash_sigkill_restart() {
+    // Child mode: serve, append, publish grant/receipt, park until killed.
+    if let Ok(dir) = std::env::var(CRASH_CHILD_ENV) {
+        let dir = PathBuf::from(dir);
+        let srv = start(&dir);
+        let ledger_s = dir.join("audit-ledger.jsonl").to_string_lossy().into_owned();
+        let single = grant("auditor", "la", &["ledger.write"], true);
+        let (status, body) = append(&srv.base, Some(&single), "auditor", &ledger_s,
+            crash_finding(), Some("audit-fixture-crash-1")).unwrap();
+        assert_eq!(status, 200, "{body}");
+        let ready = serde_json::json!({
+            "grant": single,
+            "receipt": body["receipt"],
+            "entry_hash": body["output"]["entry_hash"],
+        });
+        // Write-then-rename so the parent never reads a torn ready file.
+        std::fs::write(dir.join("crash-ready.tmp"), ready.to_string()).unwrap();
+        std::fs::rename(dir.join("crash-ready.tmp"), dir.join("crash-ready.json")).unwrap();
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+        }
+    }
+
+    // Parent mode.
+    let dir = root();
+    let exe = std::env::current_exe().unwrap();
+    let mut child = std::process::Command::new(exe)
+        .args(["--exact", "commercial_audit_fixture_crash_sigkill_restart", "--nocapture"])
+        .env(CRASH_CHILD_ENV, &dir)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let ready_path = dir.join("crash-ready.json");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while !ready_path.exists() {
+        if let Some(status) = child.try_wait().unwrap() {
+            let out = child.wait_with_output().unwrap();
+            panic!("crash child exited early ({status}):\nstdout: {}\nstderr: {}",
+                String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        }
+        assert!(std::time::Instant::now() < deadline, "crash child never became ready");
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    let ready: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&ready_path).unwrap()).unwrap();
+    let single = ready["grant"].as_str().unwrap().to_string();
+    assert!(!ready["receipt"].as_str().unwrap().is_empty());
+
+    // SIGKILL: no graceful shutdown path runs in the child.
+    child.kill().unwrap();
+    let out = child.wait_with_output().unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        assert_eq!(out.status.signal(), Some(9), "child must die by SIGKILL, got {:?}", out.status);
+    }
+    #[cfg(not(unix))]
+    assert!(!out.status.success());
+
+    // Restart over the same durable logs and reconcile.
+    let srv = start(&dir);
+    let ledger = dir.join("audit-ledger.jsonl");
+    let ledger_s = ledger.to_string_lossy().into_owned();
+    // Spent single-use grant replay denied after crash.
+    let (status, replay) = append(&srv.base, Some(&single), "auditor", &ledger_s,
+        crash_finding(), Some("audit-fixture-crash-replay")).unwrap();
+    assert_ne!(status, 200, "{replay}");
+    assert!(!replay["receipt"].as_str().unwrap().is_empty());
+    // Idempotent retry with a fresh grant duplicates nothing.
+    let fresh = grant("auditor", "la", &["ledger.write"], true);
+    let (status, retry) = append(&srv.base, Some(&fresh), "auditor", &ledger_s,
+        crash_finding(), Some("audit-fixture-crash-1")).unwrap();
+    assert_eq!(status, 200, "{retry}");
+    assert_eq!(retry["output"]["duplicate"], serde_json::json!(true), "{retry}");
+    assert_eq!(std::fs::read_to_string(&ledger).unwrap().lines().count(), 1);
+    srv.stop();
+    // Receipt chain survived the kill untorn (anchor load verifies it).
+    anchor_from_log(&dir.join("receipts.log")).unwrap();
 }
