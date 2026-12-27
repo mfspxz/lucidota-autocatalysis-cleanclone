@@ -1026,3 +1026,45 @@ fn effective_uid() -> Option<u32> {
     // POSIX specifies it always succeeds.
     Some(unsafe { geteuid() })
 }
+
+// ---------------------------------------------------------------------------
+// Typed surface mode (Q5): ORGANELLE_TYPED=1 in the surface bins.
+// ---------------------------------------------------------------------------
+
+/// Parse `ORGANELLE_TYPED`: unset/`0` = untyped surface (default,
+/// unchanged), `1` = typed /v1 projection, anything else refuses
+/// startup (fail-closed, no silent fallback to either mode).
+pub fn typed_mode_from_env() -> Result<bool, String> {
+    match std::env::var("ORGANELLE_TYPED") {
+        Err(_) => Ok(false),
+        Ok(v) if v.trim() == "0" => Ok(false),
+        Ok(v) if v.trim() == "1" => Ok(true),
+        Ok(v) => Err(format!(
+            "ORGANELLE_TYPED must be 0 or 1, got {v:?} (refusing to guess the surface mode)"
+        )),
+    }
+}
+
+/// Build the typed dispatcher over a production host and register the
+/// typed organelles (`th` typed-hash, `tc` typed-commit) — the only
+/// typed implementations in the estate. Registration also enrolls
+/// th/tc on the host (route-pinned), so typed mode adds those codons
+/// to the host; the typed projections (MCP tools/list, unix wire,
+/// REST /v1) serve the typed registry, while REST typed mode also
+/// keeps the untyped /api routes on the same host. This is the sole
+/// production caller of the typed surfaces (Q5); without
+/// ORGANELLE_TYPED=1 they remain library/test code by operator choice,
+/// not by missing wiring.
+pub fn typed_dispatcher(
+    host: Arc<Host>,
+) -> Result<Arc<organelle_typed::TypedDispatcher>, String> {
+    let d = organelle_typed::TypedDispatcher::new(
+        host,
+        organelle_typed::LockRegistry::with_go50(),
+    );
+    d.register_typed(ref_typed_hash::TypedHash::new())
+        .map_err(|e| format!("typed registration th: {e:?}"))?;
+    d.register_typed(ref_typed_commit::TypedCommit::new())
+        .map_err(|e| format!("typed registration tc: {e:?}"))?;
+    Ok(Arc::new(d))
+}

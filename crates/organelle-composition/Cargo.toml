@@ -78,6 +78,10 @@ guardwire-graph = { path = "../guardwire-graph" }
 # pl to crates/pl — single instance, self-contained clone.
 wreck-govern = { path = "../wreck-govern" }
 wreck-ports = { path = "../wreck-ports" }
+# Typed surface mode (Q5): dispatcher + the two typed organelles.
+organelle-typed = { workspace = true }
+ref-typed-hash = { path = "../ref-typed-hash" }
+ref-typed-commit = { path = "../ref-typed-commit" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
