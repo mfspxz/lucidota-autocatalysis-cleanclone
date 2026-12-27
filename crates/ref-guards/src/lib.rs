@@ -23,3 +23,5 @@ pub mod replay;
 pub mod resource;
 pub mod taint;
 pub mod workflow;
+#[cfg(feature = "membrane")]
+pub mod organelle;

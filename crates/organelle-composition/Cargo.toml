@@ -228,6 +228,8 @@ fabric-dispatch = { path = "../fabric-dispatch" }
 # gk: graphapp engine/classes/selfcorrect/governor (rows 56-60);
 # governed feature carries the kernel export + organelle surface.
 graphapp = { path = "../graphapp", features = ["governed"] }
+# dk: ref-guards decision-kernel pure primitives (rows 281/288).
+ref-guards = { path = "../ref-guards", features = ["membrane"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

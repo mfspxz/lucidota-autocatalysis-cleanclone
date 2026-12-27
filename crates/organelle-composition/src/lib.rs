@@ -80,7 +80,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 198] = [
+pub const FULL36_CODONS: [&str; 199] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -112,12 +112,13 @@ pub const FULL36_CODONS: [&str; 198] = [
     "hi", "lo", "sj", // wave5 cap307-309: hits/lof/subjective-logic
     "de", // night lane W rows49/50: fabric-dispatch durable effects + orphan recovery
     "gk", // night lane X rows56-60: graphapp engine/classes/selfcorrect/governor
+    "dk", // night lane Y rows281/288: ref-guards decision-kernel pure primitives
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 185] = [
+pub const FULL_ONLY_CODONS: [&str; 186] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
@@ -136,6 +137,7 @@ pub const FULL_ONLY_CODONS: [&str; 185] = [
     "hi", "lo", "sj", // wave5 cap307-309
     "de", // night lane W rows49/50
     "gk", // night lane X rows56-60
+    "dk", // night lane Y rows281/288
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -826,6 +828,10 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         // + merge Governor/kernel export (rows 56-60). Pure bounded
         // ReadOnly runs, no state/caps/paths.
         reg!("gk", graphapp::organelle::organelle());
+        // dk: ref-guards decision-kernel pure primitives (rows
+        // 281/288). Digests/policy/predicate/taint-rule only; no
+        // mint/verify/secrets/proof-ledger surface.
+        reg!("dk", ref_guards::organelle::organelle());
     }
     // Ontology judge last in both profiles. Production: empty or
     // provisioned store. Fixture only via build_fixture_host.

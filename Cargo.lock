@@ -1913,6 +1913,7 @@ dependencies = [
  "ref-groq-env",
  "ref-groq-tool",
  "ref-gtfs-rt-decode",
+ "ref-guards",
  "ref-hammer-audit",
  "ref-hard-truth",
  "ref-hash-seal",
@@ -3291,6 +3292,7 @@ version = "1.0.0"
 dependencies = [
  "hmac 0.12.1",
  "ontology-core",
+ "organelle-host",
  "organelle-manifest",
  "serde_json",
  "sha2 0.10.9",
