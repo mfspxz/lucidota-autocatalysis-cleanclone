@@ -1699,6 +1699,7 @@ dependencies = [
  "ref-breaker-quota",
  "ref-bridges",
  "ref-capability-gap",
+ "ref-caputo",
  "ref-capybara",
  "ref-cf-storage",
  "ref-chelydrid",
@@ -1711,7 +1712,9 @@ dependencies = [
  "ref-credential-broker",
  "ref-cusum",
  "ref-decision-hygiene",
+ "ref-dense-assoc",
  "ref-device-discovery",
+ "ref-diffusion",
  "ref-doomsday",
  "ref-edge-worker-shell",
  "ref-endpoint-breaker",
@@ -1724,6 +1727,7 @@ dependencies = [
  "ref-file-cas",
  "ref-fisher",
  "ref-fold-change",
+ "ref-fractional-hdc",
  "ref-geo-point",
  "ref-gini",
  "ref-graph-store",
@@ -1737,7 +1741,9 @@ dependencies = [
  "ref-https-transport",
  "ref-indy-vector",
  "ref-infotaxis",
+ "ref-jepa",
  "ref-json-validate",
+ "ref-kan",
  "ref-kcore",
  "ref-keystore",
  "ref-kv-store",
@@ -1749,9 +1755,12 @@ dependencies = [
  "ref-lens-audit",
  "ref-lens-router",
  "ref-linkpred",
+ "ref-liquid-time",
+ "ref-ltc",
  "ref-mem0-client",
  "ref-mincost-tree",
  "ref-minhash",
+ "ref-mistletoe",
  "ref-model-call",
  "ref-model-call-live",
  "ref-model-pool",
@@ -1766,6 +1775,7 @@ dependencies = [
  "ref-payout-split",
  "ref-pelt",
  "ref-perceptual-dedupe",
+ "ref-perceptual-rbf",
  "ref-physarum",
  "ref-poikilotherm",
  "ref-policy-gate",
@@ -1773,18 +1783,22 @@ dependencies = [
  "ref-pruning",
  "ref-rank-fusion",
  "ref-rbf-surrogate",
+ "ref-rectified-flow",
  "ref-regret",
  "ref-replay-registry",
  "ref-retrieval-eval",
+ "ref-rlct",
  "ref-rsa",
  "ref-runtime-caps",
  "ref-scrape-extract",
  "ref-semantic-neighbors",
  "ref-serpentina",
  "ref-shap",
+ "ref-sheaf-cohomology",
  "ref-slop-scan",
  "ref-sparse-wta",
  "ref-ssim",
+ "ref-state-space",
  "ref-string-sim",
  "ref-template-engine",
  "ref-temporal-motifs",
@@ -1792,6 +1806,8 @@ dependencies = [
  "ref-thanatosis",
  "ref-time-oracle",
  "ref-tri-conduit",
+ "ref-tropical-belief",
+ "ref-tropical-maxplus",
  "ref-truth-store",
  "ref-ttt-linear",
  "ref-typed-commit",
@@ -1799,6 +1815,7 @@ dependencies = [
  "ref-union-find",
  "ref-verified-context",
  "ref-vf2",
+ "ref-vfe",
  "ref-voronoi",
  "ref-workshare",
  "ref-xgboost",
@@ -2379,6 +2396,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-caputo"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-capybara"
 version = "1.0.0"
 dependencies = [
@@ -2523,6 +2550,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-dense-assoc"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-device-discovery"
 version = "1.0.0"
 dependencies = [
@@ -2531,6 +2568,16 @@ dependencies = [
  "organelle-host",
  "organelle-manifest",
  "ref-keystore",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-diffusion"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
  "serde",
  "serde_json",
 ]
@@ -2666,6 +2713,16 @@ dependencies = [
 
 [[package]]
 name = "ref-fold-change"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-fractional-hdc"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2830,7 +2887,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-jepa"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-json-validate"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-kan"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2963,6 +3040,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-liquid-time"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-ltc"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-mem0-client"
 version = "1.0.0"
 dependencies = [
@@ -2989,6 +3087,16 @@ dependencies = [
 
 [[package]]
 name = "ref-minhash"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-mistletoe"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3151,6 +3259,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-perceptual-rbf"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-physarum"
 version = "1.0.0"
 dependencies = [
@@ -3224,6 +3342,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-rectified-flow"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-regret"
 version = "1.0.0"
 dependencies = [
@@ -3253,6 +3381,16 @@ dependencies = [
  "organelle-host",
  "organelle-manifest",
  "ref-rank-fusion",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-rlct"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
  "serde",
  "serde_json",
 ]
@@ -3319,6 +3457,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-sheaf-cohomology"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-slop-scan"
 version = "0.1.0"
 
@@ -3335,6 +3483,16 @@ dependencies = [
 
 [[package]]
 name = "ref-ssim"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-state-space"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3406,6 +3564,26 @@ dependencies = [
 
 [[package]]
 name = "ref-tri-conduit"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-tropical-belief"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-tropical-maxplus"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3489,6 +3667,16 @@ dependencies = [
 
 [[package]]
 name = "ref-vf2"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-vfe"
 version = "1.0.0"
 dependencies = [
  "organelle-host",

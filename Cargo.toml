@@ -144,6 +144,23 @@ members = [
     "crates/ref-hard-truth",
     "crates/ref-path-signature",
     "crates/ref-ttt-linear",
+    "crates/ref-caputo",
+    "crates/ref-dense-assoc",
+    "crates/ref-diffusion",
+    "crates/ref-fractional-hdc",
+    "crates/ref-jepa",
+    "crates/ref-kan",
+    "crates/ref-liquid-time",
+    "crates/ref-ltc",
+    "crates/ref-mistletoe",
+    "crates/ref-perceptual-rbf",
+    "crates/ref-rectified-flow",
+    "crates/ref-rlct",
+    "crates/ref-sheaf-cohomology",
+    "crates/ref-state-space",
+    "crates/ref-tropical-belief",
+    "crates/ref-tropical-maxplus",
+    "crates/ref-vfe",
 ]
 resolver = "2"
 
