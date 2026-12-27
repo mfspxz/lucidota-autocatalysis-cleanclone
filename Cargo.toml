@@ -126,6 +126,23 @@ members = [
     "crates/ref-temporal-motifs",
     "crates/ref-thanatosis",
     "crates/ref-label-foundry",
+    "crates/ref-model-pool",
+    "crates/ref-poikilotherm",
+    "crates/ref-rbf-surrogate",
+    "crates/ref-workshare",
+    "crates/ref-decision-hygiene",
+    "crates/ref-epistemic",
+    "crates/ref-shap",
+    "crates/ref-xgboost",
+    "crates/ref-endpoint-breaker",
+    "crates/ref-indy-vector",
+    "crates/ref-pathsig-sheaf",
+    "crates/ref-lens-audit",
+    "crates/ref-tri-conduit",
+    "crates/ref-lens-router",
+    "crates/ref-hard-truth",
+    "crates/ref-path-signature",
+    "crates/ref-ttt-linear",
 ]
 resolver = "2"
 
