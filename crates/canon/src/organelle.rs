@@ -110,6 +110,7 @@ pub struct CanonOrganelle {
 }
 
 pub fn organelle() -> Arc<dyn Organelle> {
+    deploy::prewarm_binary_hash();
     Arc::new(CanonOrganelle { manifest: manifest() })
 }
 

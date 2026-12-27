@@ -21,3 +21,9 @@ Vendored (not path-dep) to keep the organelles clone self-contained, following t
   relied on serde_json BTreeMap ordering, broken by workspace
   preserve_order unification (hash mismatch vs frozen stores). Fix
   restores byte parity; upstream should adopt it.
+- DIVERGENCE (wave5 laneE): src/organelle.rs adds context_receipt /
+  deploy_issue (gated cn.deploy) / deploy_verify ops over existing
+  context.rs/deploy.rs (registry rows 73/74); src/deploy.rs binary_sha256
+  is streamed + OnceLock-cached + prewarmed at organelle construction
+  (debug sha2 over the ~300MB host binary exceeded the 30s chain client
+  timeout; provenance value unchanged, verify never decides on it).
