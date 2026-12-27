@@ -1681,6 +1681,8 @@ dependencies = [
  "blake3",
  "ed25519-dalek 2.2.0",
  "hex",
+ "organelle-host",
+ "organelle-manifest",
  "proptest",
  "rand 0.8.8",
  "serde",
@@ -1711,6 +1713,8 @@ version = "0.1.0"
 dependencies = [
  "ed25519-dalek 2.2.0",
  "luci2ota-core",
+ "organelle-host",
+ "organelle-manifest",
  "proptest",
  "serde",
  "serde_json",
@@ -1723,6 +1727,8 @@ version = "0.1.0"
 dependencies = [
  "ed25519-dalek 2.2.0",
  "luci2ota-core",
+ "organelle-host",
+ "organelle-manifest",
  "proptest",
  "serde",
  "serde_json",
@@ -1735,6 +1741,8 @@ version = "0.1.0"
 dependencies = [
  "luci2ota-core",
  "luci2ota-layer3",
+ "organelle-host",
+ "organelle-manifest",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -1896,6 +1904,7 @@ dependencies = [
  "ref-evidence-gate",
  "ref-evolved-caputo-tree",
  "ref-evolved-hoeffding-gini",
+ "ref-fellegi-sunter",
  "ref-file-cas",
  "ref-fisher",
  "ref-fold-change",
@@ -1925,6 +1934,7 @@ dependencies = [
  "ref-https-transport",
  "ref-indy-vector",
  "ref-infotaxis",
+ "ref-isolation-forest",
  "ref-jepa",
  "ref-json-validate",
  "ref-kan",
@@ -1947,6 +1957,7 @@ dependencies = [
  "ref-linkpred",
  "ref-liquid-time",
  "ref-lof",
+ "ref-log-odds",
  "ref-ltc",
  "ref-mass-extraction",
  "ref-mem0-client",
@@ -3104,6 +3115,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-fellegi-sunter"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-file-cas"
 version = "1.0.0"
 dependencies = [
@@ -3420,6 +3441,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-isolation-forest"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-jepa"
 version = "1.0.0"
 dependencies = [
@@ -3647,6 +3678,16 @@ dependencies = [
 
 [[package]]
 name = "ref-lof"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-log-odds"
 version = "1.0.0"
 dependencies = [
  "organelle-host",

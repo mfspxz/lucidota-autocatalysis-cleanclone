@@ -80,7 +80,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 199] = [
+pub const FULL36_CODONS: [&str; 202] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -113,12 +113,13 @@ pub const FULL36_CODONS: [&str; 199] = [
     "de", // night lane W rows49/50: fabric-dispatch durable effects + orphan recovery
     "gk", // night lane X rows56-60: graphapp engine/classes/selfcorrect/governor
     "dk", // night lane Y rows281/288: ref-guards decision-kernel pure primitives
+    "if", "fs", "od", // wave6 cap310-312: isolation-forest/fellegi-sunter/log-odds
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 186] = [
+pub const FULL_ONLY_CODONS: [&str; 189] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
@@ -138,6 +139,7 @@ pub const FULL_ONLY_CODONS: [&str; 186] = [
     "de", // night lane W rows49/50
     "gk", // night lane X rows56-60
     "dk", // night lane Y rows281/288
+    "if", "fs", "od", // wave6 cap310-312
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -807,6 +809,9 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("hi", ref_hits::organelle());
         reg!("lo", ref_lof::organelle());
         reg!("sj", ref_subjective_logic::organelle());
+        reg!("if", ref_isolation_forest::organelle());
+        reg!("fs", ref_fellegi_sunter::organelle());
+        reg!("od", ref_log_odds::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
         // Replaces the organelle-mcp island (no grants/receipts);
         // evaluate_preset/preset_list now grant+receipt gated.

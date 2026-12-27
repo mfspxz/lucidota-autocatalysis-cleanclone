@@ -90,6 +90,9 @@ ref-allen-interval = { path = "../ref-allen-interval" }
 ref-hits = { path = "../ref-hits" }
 ref-lof = { path = "../ref-lof" }
 ref-subjective-logic = { path = "../ref-subjective-logic" }
+ref-isolation-forest = { path = "../ref-isolation-forest" }
+ref-fellegi-sunter = { path = "../ref-fellegi-sunter" }
+ref-log-odds = { path = "../ref-log-odds" }
 ref-bayes = { path = "../ref-bayes" }
 ref-fold-change = { path = "../ref-fold-change" }
 ref-doomsday = { path = "../ref-doomsday" }
