@@ -1297,10 +1297,38 @@ pub fn typed_mode_from_env() -> Result<bool, String> {
 pub fn typed_dispatcher(
     host: Arc<Host>,
 ) -> Result<Arc<organelle_typed::TypedDispatcher>, String> {
-    let d = organelle_typed::TypedDispatcher::new(
+    // Row 9 production seams (night lane V): operator-configured
+    // live role-state / govern-policy files. Unset = unconfigured
+    // (grants govern, gap recorded); set-but-malformed = startup
+    // refusal, never a silent fallback to unconfigured.
+    let role_state = std::env::var_os("ORGANELLE_ROLE_STATE_FILE").map(std::path::PathBuf::from);
+    let govern_policy =
+        std::env::var_os("ORGANELLE_GOVERN_POLICY_FILE").map(std::path::PathBuf::from);
+    typed_dispatcher_with(host, role_state, govern_policy)
+}
+
+/// [`typed_dispatcher`] with explicit row-9 production seam files
+/// (the env wrapper above is the production caller; tests and
+/// embedders pass paths directly).
+pub fn typed_dispatcher_with(
+    host: Arc<Host>,
+    role_state_file: Option<std::path::PathBuf>,
+    govern_policy_file: Option<std::path::PathBuf>,
+) -> Result<Arc<organelle_typed::TypedDispatcher>, String> {
+    let mut d = organelle_typed::TypedDispatcher::new(
         host,
         organelle_typed::LockRegistry::with_go50(),
     );
+    if let Some(path) = role_state_file {
+        let oracle = organelle_typed::FileRoleStateOracle::new(&path)
+            .map_err(|e| format!("ORGANELLE_ROLE_STATE_FILE: {e}"))?;
+        d = d.with_oracle(std::sync::Arc::new(oracle));
+    }
+    if let Some(path) = govern_policy_file {
+        let govern = organelle_typed::FileGovernAuthorizer::new(&path)
+            .map_err(|e| format!("ORGANELLE_GOVERN_POLICY_FILE: {e}"))?;
+        d = d.with_govern(std::sync::Arc::new(govern));
+    }
     d.register_typed(ref_typed_hash::TypedHash::new())
         .map_err(|e| format!("typed registration th: {e:?}"))?;
     d.register_typed(ref_typed_commit::TypedCommit::new())

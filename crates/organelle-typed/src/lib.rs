@@ -60,14 +60,17 @@
 //! (interfaces + wiring, no fake production implementations — see
 //! [`RoleStateOracle`] and [`GovernAuthorizer`]):
 //! - [`RoleStateOracle`] — the live role/state oracle, consulted at
-//!   call time to close the Phase 0 TOCTOU window. No production
-//!   implementation exists (GAP F4-G1): the only live Exchange state
-//!   is in D1, reachable only from the Workers runtime.
-//! - [`GovernAuthorizer`] — Exchange `govern()` as the authorization
-//!   authority at the effect-policy stage. No production
-//!   implementation exists (GAP F4-G2): `govern()` needs a live `Db`
-//!   the host process cannot reach, plus an async bridge this
-//!   synchronous host does not have.
+//!   call time to close the Phase 0 TOCTOU window. Production
+//!   implementation: [`FileRoleStateOracle`] (live local operator
+//!   state file, re-read per call, night lane V). Exchange D1 lease
+//!   state remains unreachable from this host (GAP F4-G1 residual).
+//! - [`GovernAuthorizer`] — authorization authority at the
+//!   effect-policy stage. Production implementation:
+//!   [`FileGovernAuthorizer`] (deterministic local policy gates over
+//!   the govern job spec, night lane V). Exchange `govern()` itself
+//!   still needs a live `Db` this host cannot reach (GAP F4-G2
+//!   residual); no Exchange semantics are claimed for the local
+//!   gates.
 //!
 //! # What is deliberately NOT here
 //!
@@ -103,6 +106,9 @@ use std::sync::{Arc, Mutex, RwLock};
 pub use ontology_core::{
     GO50_LOCK_ID, GO50_LOCK_SHA256, GO50_LOCK_SOURCE, GO50_LOCK_VERSION, GO50_TERMS,
 };
+
+pub mod production;
+pub use production::{FileGovernAuthorizer, FileRoleStateOracle};
 
 /// Domain-ring lock id. NO canonical DO-25 lock exists for the typed
 /// fabric's domain: the only 25-term domain ontology on record is the
@@ -984,7 +990,8 @@ impl std::error::Error for OracleError {}
 /// grant issued before a lease expired or authority was withdrawn does
 /// not outlive the state it was issued against.
 ///
-/// HONEST STATUS (GAP F4-G1): no production implementation exists.
+/// HONEST STATUS (GAP F4-G1): production implementation is
+/// [`FileRoleStateOracle`] (production.rs, live local state).
 /// The only live Exchange state lives in D1, bound to the Cloudflare
 /// Worker (`lucidota-exchange`); the only production `Db` impl is
 /// `D1Db` (wasm32/Workers-only, `exchange-worker`), and the local
@@ -1067,7 +1074,8 @@ impl std::error::Error for GovernError {}
 /// Exchange `govern()` as the dispatcher's authorization authority,
 /// consulted at the effect-policy stage (before the host call).
 ///
-/// HONEST STATUS (GAP F4-G2): no production implementation exists.
+/// HONEST STATUS (GAP F4-G2): production implementation is
+/// [`FileGovernAuthorizer`] (production.rs, local policy gates).
 /// `govern()` (`exchange-core/src/govern.rs:61`) is `async fn
 /// govern(db: &dyn Db, spec: &Value, env: &Env)`; the host process
 /// cannot supply either input today — the only production `Db` is the

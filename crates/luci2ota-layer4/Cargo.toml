@@ -1,0 +1,14 @@
+[package]
+name = "luci2ota-layer4"
+version = "0.1.0"
+edition = "2021"
+description = "Vendored luci2ota-layer4 (row192 forge closure): capability contract, dual-recall docforge"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+luci2ota-core = { path = "../luci2ota-core" }
+luci2ota-layer3 = { path = "../luci2ota-layer3" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = "2"
