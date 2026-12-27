@@ -1692,6 +1692,7 @@ dependencies = [
  "ref-code-graph-parse",
  "ref-contracts-vm",
  "ref-credential-broker",
+ "ref-cusum",
  "ref-device-discovery",
  "ref-edge-worker-shell",
  "ref-entropy-source",
@@ -1705,6 +1706,7 @@ dependencies = [
  "ref-http-fetch",
  "ref-https-transport",
  "ref-json-validate",
+ "ref-kcore",
  "ref-keystore",
  "ref-kv-store",
  "ref-lease-queue",
@@ -1715,14 +1717,18 @@ dependencies = [
  "ref-notify",
  "ref-ontology-judge",
  "ref-ontology-terms",
+ "ref-pagerank",
  "ref-payout-split",
  "ref-policy-gate",
+ "ref-rank-fusion",
  "ref-replay-registry",
  "ref-scrape-extract",
+ "ref-string-sim",
  "ref-template-engine",
  "ref-text-transform",
  "ref-time-oracle",
  "ref-truth-store",
+ "ref-union-find",
  "ref-verified-context",
  "serde",
  "serde_json",
@@ -2206,6 +2212,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-auc"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-betweenness"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-bocpd"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-breaker-quota"
 version = "1.0.0"
 dependencies = [
@@ -2215,6 +2251,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-bridges"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2258,6 +2304,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-components"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-contracts-vm"
 version = "1.0.0"
 dependencies = [
@@ -2266,6 +2322,16 @@ dependencies = [
  "organelle-manifest",
  "serde_json",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "ref-cpd-ensemble"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2334,6 +2400,16 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "web-sys",
+]
+
+[[package]]
+name = "ref-episodes"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2527,6 +2603,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-leiden"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-mem0-client"
 version = "1.0.0"
 dependencies = [
@@ -2615,6 +2701,16 @@ dependencies = [
 
 [[package]]
 name = "ref-payout-split"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-pelt"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2776,6 +2872,16 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "ref-vf2"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

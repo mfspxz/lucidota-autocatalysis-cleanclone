@@ -78,6 +78,16 @@ members = [
     "crates/ref-union-find",
     "crates/ref-cusum",
     "crates/ref-kcore",
+    "crates/ref-leiden",
+    "crates/ref-betweenness",
+    "crates/ref-bridges",
+    "crates/ref-vf2",
+    "crates/ref-pelt",
+    "crates/ref-auc",
+    "crates/ref-bocpd",
+    "crates/ref-cpd-ensemble",
+    "crates/ref-episodes",
+    "crates/ref-components",
 ]
 resolver = "2"
 
