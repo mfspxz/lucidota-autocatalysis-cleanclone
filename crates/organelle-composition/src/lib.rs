@@ -70,7 +70,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 58] = [
+pub const FULL36_CODONS: [&str; 66] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -83,16 +83,18 @@ pub const FULL36_CODONS: [&str; 58] = [
     "ts", // truth-store: content-hash-ID upsert/read (was unregistered)
     "pr", "ss", "rf", "uf", "cu", "kc", // algo batch1: pagerank/string-sim/rank-fusion/union-find/cusum/kcore
     "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", // algo batch2: leiden/betweenness/bridges/vf2/pelt/auc/bocpd/cpd-ensemble/episodes/components
+    "lp", "mo", "t3", "re", "mh", "hd", "ho", "ba", // algo batch3: linkpred/motifs/3hop/retrieval-eval/minhash/hdc/hoeffding/bandit
     "oj",
 ];
 
-/// The declared profile delta (45): codons Full36 registers that Mcp13
+/// The declared profile delta (53): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 45] = [
+pub const FULL_ONLY_CODONS: [&str; 53] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
-    "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc",
+    "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
+    "mo", "t3", "re", "mh", "hd", "ho", "ba",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -579,6 +581,15 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("ce", ref_cpd_ensemble::organelle());
         reg!("ep", ref_episodes::organelle());
         reg!("cc", ref_components::organelle());
+        // Algo batch3 (all-night lane O): same ReadOnly shape.
+        reg!("lp", ref_linkpred::organelle());
+        reg!("mo", ref_motifs::organelle());
+        reg!("t3", ref_3hop::organelle());
+        reg!("re", ref_retrieval_eval::organelle());
+        reg!("mh", ref_minhash::organelle());
+        reg!("hd", ref_hdc::organelle());
+        reg!("ho", ref_hoeffding::organelle());
+        reg!("ba", ref_bandit::organelle());
     }
     // Ontology judge last in both profiles. Production: empty or
     // provisioned store. Fixture only via build_fixture_host.

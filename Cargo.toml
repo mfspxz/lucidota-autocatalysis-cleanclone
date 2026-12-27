@@ -88,6 +88,14 @@ members = [
     "crates/ref-cpd-ensemble",
     "crates/ref-episodes",
     "crates/ref-components",
+    "crates/ref-linkpred",
+    "crates/ref-motifs",
+    "crates/ref-3hop",
+    "crates/ref-retrieval-eval",
+    "crates/ref-minhash",
+    "crates/ref-hdc",
+    "crates/ref-hoeffding",
+    "crates/ref-bandit",
 ]
 resolver = "2"
 
