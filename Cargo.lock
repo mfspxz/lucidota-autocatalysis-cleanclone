@@ -2028,9 +2028,9 @@ dependencies = [
 name = "organelle-host"
 version = "1.0.0"
 dependencies = [
+ "fs2",
  "hex",
  "hmac 0.12.1",
- "libc",
  "organelle-host",
  "organelle-manifest",
  "ref-kv-store",

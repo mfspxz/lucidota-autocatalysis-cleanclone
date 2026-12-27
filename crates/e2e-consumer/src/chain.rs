@@ -48,7 +48,9 @@
 use crate::{call_raw, load_verified_chain, mint};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
-use std::io::{BufRead, BufReader, Read, Write};
+#[cfg(unix)]
+use std::io::{BufRead, BufReader};
+use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -351,6 +353,7 @@ fn preflight(spec: &Value, opts: &ChainOptions) -> Result<Preflight, String> {
     })
 }
 
+#[cfg(unix)]
 fn call_unix(
     socket: &std::path::Path,
     grant: &str,
@@ -378,6 +381,21 @@ fn call_unix(
         .read_line(&mut line)
         .map_err(|e| format!("unix read: {e}"))?;
     serde_json::from_str(line.trim()).map_err(|e| format!("unix response not JSON: {e}"))
+}
+
+/// Non-unix (Windows): no unix-socket transport. Fail closed with a
+/// named error; the REST transport (`--base`) is the Windows path.
+#[cfg(not(unix))]
+fn call_unix(
+    _socket: &std::path::Path,
+    _grant: &str,
+    _caller: &str,
+    _codon: &str,
+    _op: &str,
+    _input: Value,
+    _id: u64,
+) -> Result<Value, String> {
+    Err("unix socket transport unsupported on this platform; use --base REST".into())
 }
 
 /// Run a chain spec. Always returns the chain record; the record's

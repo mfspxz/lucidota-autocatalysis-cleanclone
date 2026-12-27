@@ -37,31 +37,32 @@ use crate::Receipt;
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
-use std::os::unix::io::AsRawFd;
 use std::path::{Path, PathBuf};
 
-/// Patch 0009 (lane5 PROVEN #2): exclusive non-blocking flock on a
-/// log file, held for the log's lifetime via a cloned fd (so the
-/// cfg-gated `__test_break` file swap cannot release it). A second
-/// writer — another bin, or a second open in this process — is
-/// refused at open instead of interleaving appends / truncating a
-/// peer's torn tail. flock is per open-file-description and is
+/// Patch 0009 (lane5 PROVEN #2): exclusive non-blocking file lock on
+/// a log file, held for the log's lifetime via a cloned handle (so
+/// the cfg-gated `__test_break` file swap cannot release it). A
+/// second writer — another bin, or a second open in this process —
+/// is refused at open instead of interleaving appends / truncating a
+/// peer's torn tail. The lock is per open-file-description (unix
+/// `flock(LOCK_EX|LOCK_NB)`; Windows `LockFileEx` with
+/// `LOCKFILE_EXCLUSIVE_LOCK|LOCKFILE_FAIL_IMMEDIATELY` over the whole
+/// file, via fs2 — same crate the pl/fabric/canon locks use) and is
 /// released by the kernel on process death, so crash recovery is
 /// unaffected. Local filesystem assumed: flock over NFS is
 /// best-effort and deployment must not share logs over NFS.
 fn lock_exclusive(file: &File, path: &Path, kind: &str) -> Result<File, String> {
+    use fs2::FileExt;
     let lock = file
         .try_clone()
         .map_err(|e| format!("{kind} log lock clone {}: {e}", path.display()))?;
-    let rc = unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
-    if rc != 0 {
-        let e = std::io::Error::last_os_error();
-        return Err(format!(
+    lock.try_lock_exclusive().map_err(|e| {
+        format!(
             "{kind} log {} is already locked by another writer ({e}): \
              refusing second writer",
             path.display()
-        ));
-    }
+        )
+    })?;
     Ok(lock)
 }
 
