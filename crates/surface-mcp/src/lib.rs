@@ -85,6 +85,12 @@ fn with_envelope_fields(schema: &Value) -> Value {
 pub fn generate_tools(host: &Host) -> Vec<McpTool> {
     let mut tools = Vec::new();
     for m in host.list_manifests() {
+        // Never advertise what the host will always deny: an
+        // organelle that does not declare the MCP transport (e.g.
+        // wp, native+unix only) must not appear in tools/list.
+        if !m.transports.contains(&organelle_manifest::Transport::Mcp) {
+            continue;
+        }
         for c in &m.contracts {
             tools.push(McpTool {
                 name: format!("{}.{}", m.name, c.op),

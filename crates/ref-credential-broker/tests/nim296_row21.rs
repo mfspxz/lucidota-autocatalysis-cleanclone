@@ -5,7 +5,8 @@ use ref_https_transport::{HttpsRequest, HttpsResponse, HttpsTransport, Transport
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Default)]
-struct FakeTransport { seen: Arc<Mutex<Vec<(String, Vec<(String, String)>)>>> }
+type SeenRequests = Arc<Mutex<Vec<(String, Vec<(String, String)>)>>>;
+struct FakeTransport { seen: SeenRequests }
 impl HttpsTransport for FakeTransport {
     fn send(&self, req: &HttpsRequest) -> Result<HttpsResponse, TransportError> {
         self.seen.lock().unwrap().push((req.url.clone(), req.headers.clone()));

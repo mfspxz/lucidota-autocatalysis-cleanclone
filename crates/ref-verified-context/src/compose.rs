@@ -185,17 +185,46 @@ fn bound_payload(binding: &VerdictBinding, role: KeyRole, verdict_json: &str) ->
     out
 }
 
+/// A binding is an authorization scope, not a label (Lane C row 30):
+/// empty purpose/caller/operation, a non-digest state binding, or an
+/// empty validity window would silently widen what a signed verdict
+/// can authorize. Enforced at mint AND verify AND host enrollment —
+/// previously only enrollment checked, so a signer could mint (and
+/// the unpinned verifier accept) a widened-scope verdict.
+fn validate_binding(binding: &VerdictBinding) -> Result<(), ComposeError> {
+    if binding.expires_at <= binding.issued_at {
+        return Err(ComposeError::Serde(
+            "binding expires_at must exceed issued_at".into(),
+        ));
+    }
+    for (field, value) in [
+        ("purpose", &binding.purpose),
+        ("caller", &binding.caller),
+        ("operation", &binding.operation),
+    ] {
+        if value.trim().is_empty() {
+            return Err(ComposeError::Serde(format!(
+                "binding {field} must be non-empty"
+            )));
+        }
+    }
+    let digest = hex::decode(binding.state_digest.trim())
+        .map_err(|e| ComposeError::BadHex(e.to_string()))?;
+    if digest.len() != 32 {
+        return Err(ComposeError::Serde(
+            "binding state_digest must be 64 hex chars (32 bytes)".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub fn sign_verdict_bound(
     ks: &Keystore,
     role: KeyRole,
     binding: VerdictBinding,
     verdict: &GateVerdict,
 ) -> Result<SignedVerdictBound, ComposeError> {
-    if binding.expires_at <= binding.issued_at {
-        return Err(ComposeError::Serde(
-            "binding expires_at must exceed issued_at".into(),
-        ));
-    }
+    validate_binding(&binding)?;
     let verdict_json =
         serde_json::to_string(verdict).map_err(|e| ComposeError::Serde(e.to_string()))?;
     let sig = ks.sign(role, &bound_payload(&binding, role, &verdict_json))?;
@@ -216,6 +245,8 @@ pub fn verify_signed_verdict_bound(
     expected: &VerdictBinding,
     now: u64,
 ) -> Result<GateVerdict, ComposeError> {
+    validate_binding(&sv.binding)?;
+    validate_binding(expected)?;
     if &sv.binding != expected {
         return Err(ComposeError::SignatureInvalid);
     }
@@ -324,32 +355,7 @@ impl HostVerdictTrust {
             .try_into()
             .map_err(|_| ComposeError::BadKeyMaterial)?;
         VerifyingKey::from_bytes(&pk).map_err(|_| ComposeError::BadKeyMaterial)?;
-        if expected_binding.expires_at <= expected_binding.issued_at {
-            return Err(ComposeError::Serde(
-                "expected binding expires_at must exceed issued_at".into(),
-            ));
-        }
-        // Enrollment is an authorization scope, not a label: empty
-        // purpose/caller/operation or a non-digest state binding
-        // would silently widen what a pinned verdict can authorize.
-        for (field, value) in [
-            ("purpose", &expected_binding.purpose),
-            ("caller", &expected_binding.caller),
-            ("operation", &expected_binding.operation),
-        ] {
-            if value.trim().is_empty() {
-                return Err(ComposeError::Serde(format!(
-                    "expected binding {field} must be non-empty"
-                )));
-            }
-        }
-        let digest = hex::decode(expected_binding.state_digest.trim())
-            .map_err(|e| ComposeError::BadHex(e.to_string()))?;
-        if digest.len() != 32 {
-            return Err(ComposeError::Serde(
-                "expected binding state_digest must be 64 hex chars (32 bytes)".into(),
-            ));
-        }
+        validate_binding(&expected_binding)?;
         Ok(Self {
             pinned_role,
             pinned_pubkey_hex,

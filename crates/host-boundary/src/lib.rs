@@ -1096,12 +1096,16 @@ mod tests {
         };
         // Exactly four fields, none authority-shaped.
         let value = serde_json::to_value(&work).unwrap();
-        let keys: Vec<&str> = value
+        // Sorted: the claim is the field SET. Map iteration order
+        // depends on serde_json's preserve_order feature, which any
+        // crate in a composed build can enable (unification).
+        let mut keys: Vec<&str> = value
             .as_object()
             .unwrap()
             .keys()
             .map(|k| k.as_str())
             .collect();
+        keys.sort_unstable();
         assert_eq!(
             keys,
             vec![

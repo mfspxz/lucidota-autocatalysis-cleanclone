@@ -563,21 +563,54 @@ fn compare(op: Op, actual: &Value, threshold: Option<&Value>) -> PredicateOutcom
 
 fn finish(verdict: Verdict, failed_gate: Option<String>, trace: Vec<GateTrace>) -> Evaluation {
     // The digest covers exactly the fields a receipt needs to bind:
-    // verdict, failing gate, and the full trace.  serde_json's Map
-    // is BTreeMap-backed in this workspace (no preserve_order), so
-    // this serialization is canonical.
+    // verdict, failing gate, and the full trace. Canonicalized with
+    // recursively sorted keys: serde_json's Map is insertion-ordered
+    // whenever any crate in the build enables `preserve_order`
+    // (feature unification — ref-truth-store's dev-dependency does),
+    // so plain serialization is NOT canonical in a workspace build.
     let digest_input = serde_json::json!({
         "verdict": verdict,
         "failed_gate": failed_gate,
         "trace": trace,
     });
-    let bytes = serde_json::to_vec(&digest_input).expect("trace values are always serializable");
-    let trace_sha256 = hex::encode(Sha256::digest(&bytes));
+    let trace_sha256 = hex::encode(Sha256::digest(canonical_json(&digest_input).as_bytes()));
+
     Evaluation {
         verdict,
         failed_gate,
         trace,
         trace_sha256,
+    }
+}
+
+/// Canonical JSON: object keys sorted recursively, independent of
+/// serde_json's `preserve_order` feature. Feature unification means
+/// any crate in a composed build (e.g. ref-truth-store's adversarial
+/// dev-dependency) can switch serde_json's Map to insertion order;
+/// hashes/bytes derived from plain `to_vec` would then silently
+/// change with the build graph. Sorting here makes them stable.
+fn canonical_json(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            let inner: Vec<String> = keys
+                .iter()
+                .map(|k| {
+                    format!(
+                        "{}:{}",
+                        serde_json::to_string(k).expect("string key serializes"),
+                        canonical_json(&map[*k])
+                    )
+                })
+                .collect();
+            format!("{{{}}}", inner.join(","))
+        }
+        serde_json::Value::Array(items) => {
+            let inner: Vec<String> = items.iter().map(canonical_json).collect();
+            format!("[{}]", inner.join(","))
+        }
+        other => other.to_string(),
     }
 }
 

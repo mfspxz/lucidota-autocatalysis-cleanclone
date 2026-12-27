@@ -40,6 +40,12 @@ use std::time::{Duration, Instant};
 pub fn openapi_json(host: &Host) -> Value {
     let mut paths = serde_json::Map::new();
     for m in host.list_manifests() {
+        // Never advertise what the host will always deny: skip
+        // organelles that do not declare the REST transport
+        // (e.g. wp, native+unix only).
+        if !m.transports.contains(&organelle_manifest::Transport::Rest) {
+            continue;
+        }
         for c in &m.contracts {
             let path = format!("/api/organelle/{}/{}", m.codon, c.op);
             paths.insert(
@@ -1396,7 +1402,11 @@ mod tests {
         );
         assert!(status.contains("400"), "{status}");
         assert_eq!(body["ok"], serde_json::json!(false));
-        assert_eq!(h.receipts().len(), receipts_before, "no side effect on framing refusal");
+        assert_eq!(
+            h.receipts().len(),
+            receipts_before,
+            "no side effect on framing refusal"
+        );
         srv.shutdown();
     }
 

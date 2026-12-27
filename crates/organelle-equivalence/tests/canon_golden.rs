@@ -259,7 +259,7 @@ fn s2_differential_generated_corpus() {
     fn gen(next: &mut impl FnMut() -> u32, depth: u32) -> Value {
         match next() % if depth == 0 { 5 } else { 7 } {
             0 => Value::Null,
-            1 => Value::Bool(next() % 2 == 0),
+            1 => Value::Bool(next().is_multiple_of(2)),
             2 => serde_json::json!((next() as i64) - (1i64 << 31)),
             3 => {
                 let pool = [

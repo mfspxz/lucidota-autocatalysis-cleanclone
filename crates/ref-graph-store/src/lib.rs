@@ -142,8 +142,40 @@ pub fn thing_id(canonical_thing: &Value) -> Result<String, String> {
         }
     }
     check(canonical_thing)?;
-    let bytes = serde_json::to_vec(canonical_thing).expect("a Value serializes");
-    Ok(hex::encode(Sha256::digest(&bytes)))
+    Ok(hex::encode(Sha256::digest(
+        canonical_json(canonical_thing).as_bytes(),
+    )))
+}
+
+/// Canonical JSON: object keys sorted recursively, independent of
+/// serde_json's `preserve_order` feature. Feature unification means
+/// any crate in a composed build (e.g. ref-truth-store's adversarial
+/// dev-dependency) can switch serde_json's Map to insertion order;
+/// hashes/bytes derived from plain `to_vec` would then silently
+/// change with the build graph. Sorting here makes them stable.
+fn canonical_json(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            let inner: Vec<String> = keys
+                .iter()
+                .map(|k| {
+                    format!(
+                        "{}:{}",
+                        serde_json::to_string(k).expect("string key serializes"),
+                        canonical_json(&map[*k])
+                    )
+                })
+                .collect();
+            format!("{{{}}}", inner.join(","))
+        }
+        serde_json::Value::Array(items) => {
+            let inner: Vec<String> = items.iter().map(canonical_json).collect();
+            format!("[{}]", inner.join(","))
+        }
+        other => other.to_string(),
+    }
 }
 
 // ---------------------------------------------------------------------

@@ -25,6 +25,17 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+/// Unique socket suffix per adapter instance. The path used to be
+/// pid-only: parallel adapters in one process (test threads) shared
+/// one socket path, spawn_server unlinked+rebound it, and a grant
+/// minted by host A was presented to host B — "grant signature
+/// invalid" (different per-host keys), the nim296_row10 failure.
+fn next_socket_id() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    SEQ.fetch_add(1, Ordering::Relaxed)
+}
+
 pub mod hostile;
 pub use hostile::{
     build_hostile_cases, build_hostile_host, build_hostile_token, build_typed_hostile_cases,
@@ -442,7 +453,11 @@ pub struct UnixAdapter {
 impl UnixAdapter {
     pub fn new(outbox_dir: &str, cas_dir: &str) -> Self {
         let mut path = std::env::temp_dir();
-        path.push(format!("organelle-eq-{}.sock", std::process::id()));
+        path.push(format!(
+            "organelle-eq-{}-{}.sock",
+            std::process::id(),
+            next_socket_id()
+        ));
         let host = hostile::build_hostile_host(outbox_dir, cas_dir);
         let server = surface_unix::spawn_server(host.clone(), &path).expect("unix surface spawn");
         // Give the accept loop a moment to bind.
@@ -891,7 +906,11 @@ pub struct TypedUnixAdapter {
 impl TypedUnixAdapter {
     pub fn new() -> Self {
         let mut path = std::env::temp_dir();
-        path.push(format!("organelle-eq-typed-{}.sock", std::process::id()));
+        path.push(format!(
+            "organelle-eq-typed-{}-{}.sock",
+            std::process::id(),
+            next_socket_id()
+        ));
         let dispatcher = build_typed_dispatcher();
         let server =
             surface_unix::spawn_server_typed(dispatcher.clone(), &path).expect("typed unix spawn");

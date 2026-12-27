@@ -27,6 +27,22 @@ fn c1_r014_allow_and_deterministic_trace() {
     let d = evaluate(&policy(), &inputs(json!({"used": 500, "enabled": true}))).unwrap();
     assert_eq!(d.verdict, Verdict::Deny);
     assert_eq!(d.failed_gate.as_deref(), Some("QUOTA"));
+    // Receipt binding: a different verdict/trace must hash differently.
+    // (Without this, a constant trace_sha256 passes determinism+len checks.)
+    assert_ne!(a.trace_sha256, d.trace_sha256, "different trace must change trace_sha256");
+    // Known-answer: sha256 over canonical (sorted-key, compact) JSON of
+    // {verdict, failed_gate, trace} for the two evaluations above,
+    // derived independently of this crate's output.
+    assert_eq!(
+        a.trace_sha256,
+        "17a50ec257c52dbf0c2e5eda94b8b0f709e02a8507a1820a3296335ab08001f3",
+        "allow trace KAT"
+    );
+    assert_eq!(
+        d.trace_sha256,
+        "ab18eb24b7b44809f1f3a49ed6c1497103fcc6ae3a97583f89e30c8ce04dc8b1",
+        "deny trace KAT"
+    );
 }
 
 #[test]

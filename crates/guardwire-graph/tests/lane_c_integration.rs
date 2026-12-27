@@ -203,9 +203,8 @@ fn c2_r289_worklease_single_winner_and_fencing() {
 // Rows 290 + 291 toolerr + provider adapter tables
 #[test]
 fn c1_r290_toolerr_kind_roundtrip() {
-    for kind in [ErrorKind::UpstreamRuntimeRateLimit] {
-        assert_eq!(ErrorKind::from_name(kind.name()), Some(kind));
-    }
+    let kind = ErrorKind::UpstreamRuntimeRateLimit;
+    assert_eq!(ErrorKind::from_name(kind.name()), Some(kind));
     let e = ToolError::new(ErrorKind::UpstreamRuntimeRateLimit, "slow down")
         .with_retry_after_ms(500);
     assert!(format!("{e:?}").contains("500") || e.can_retry);
