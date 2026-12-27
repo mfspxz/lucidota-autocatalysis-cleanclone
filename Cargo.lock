@@ -1703,6 +1703,7 @@ dependencies = [
  "ref-capybara",
  "ref-cf-storage",
  "ref-chelydrid",
+ "ref-clifford-voronoi",
  "ref-cockpit",
  "ref-code-graph-parse",
  "ref-components",
@@ -1712,22 +1713,27 @@ dependencies = [
  "ref-credential-broker",
  "ref-cusum",
  "ref-decision-hygiene",
+ "ref-dendritic",
  "ref-dense-assoc",
  "ref-device-discovery",
  "ref-diffusion",
  "ref-doomsday",
  "ref-edge-worker-shell",
  "ref-endpoint-breaker",
+ "ref-entropic-damper",
  "ref-entropy",
  "ref-entropy-source",
  "ref-episodes",
  "ref-epistemic",
  "ref-epistemic-gate",
  "ref-evidence-gate",
+ "ref-evolved-caputo-tree",
+ "ref-evolved-hoeffding-gini",
  "ref-file-cas",
  "ref-fisher",
  "ref-fold-change",
  "ref-fractional-hdc",
+ "ref-ga-ttt",
  "ref-geo-point",
  "ref-gini",
  "ref-graph-store",
@@ -1746,6 +1752,10 @@ dependencies = [
  "ref-kan",
  "ref-kcore",
  "ref-keystore",
+ "ref-koopman",
+ "ref-korpus-text",
+ "ref-krampus-brainmap",
+ "ref-krampus-chrono",
  "ref-kv-store",
  "ref-label-foundry",
  "ref-leader-election",
@@ -1767,6 +1777,7 @@ dependencies = [
  "ref-motifs",
  "ref-nlms",
  "ref-notify",
+ "ref-omni-sprint",
  "ref-ontology-judge",
  "ref-ontology-terms",
  "ref-pagerank",
@@ -1776,6 +1787,9 @@ dependencies = [
  "ref-pelt",
  "ref-perceptual-dedupe",
  "ref-perceptual-rbf",
+ "ref-percyphon",
+ "ref-percyphon-comms",
+ "ref-pheromone",
  "ref-physarum",
  "ref-poikilotherm",
  "ref-policy-gate",
@@ -1786,6 +1800,7 @@ dependencies = [
  "ref-rectified-flow",
  "ref-regret",
  "ref-replay-registry",
+ "ref-rete-gate",
  "ref-retrieval-eval",
  "ref-rlct",
  "ref-rsa",
@@ -1798,10 +1813,12 @@ dependencies = [
  "ref-slop-scan",
  "ref-sparse-wta",
  "ref-ssim",
+ "ref-ssim-vfe",
  "ref-state-space",
  "ref-string-sim",
  "ref-template-engine",
  "ref-temporal-motifs",
+ "ref-ternary-router",
  "ref-text-transform",
  "ref-thanatosis",
  "ref-time-oracle",
@@ -2440,6 +2457,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-clifford-voronoi"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-cockpit"
 version = "1.0.0"
 dependencies = [
@@ -2550,6 +2577,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-dendritic"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-dense-assoc"
 version = "1.0.0"
 dependencies = [
@@ -2613,6 +2650,17 @@ version = "1.0.0"
 dependencies = [
  "organelle-host",
  "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-entropic-damper"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "regex",
  "serde",
  "serde_json",
 ]
@@ -2692,6 +2740,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-evolved-caputo-tree"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-evolved-hoeffding-gini"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-file-cas"
 version = "1.0.0"
 dependencies = [
@@ -2723,6 +2791,16 @@ dependencies = [
 
 [[package]]
 name = "ref-fractional-hdc"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-ga-ttt"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2942,6 +3020,47 @@ dependencies = [
  "serde_json",
  "thiserror 1.0.69",
  "zeroize",
+]
+
+[[package]]
+name = "ref-koopman"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-korpus-text"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-krampus-brainmap"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-krampus-chrono"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "regex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3177,6 +3296,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-omni-sprint"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-ontology-judge"
 version = "0.1.0"
 dependencies = [
@@ -3260,6 +3389,37 @@ dependencies = [
 
 [[package]]
 name = "ref-perceptual-rbf"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-percyphon"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-percyphon-comms"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-pheromone"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3369,6 +3529,18 @@ dependencies = [
  "organelle-host",
  "organelle-manifest",
  "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-rete-gate"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "regex",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -3492,6 +3664,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-ssim-vfe"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-state-space"
 version = "1.0.0"
 dependencies = [
@@ -3524,6 +3706,16 @@ dependencies = [
 
 [[package]]
 name = "ref-temporal-motifs"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-ternary-router"
 version = "1.0.0"
 dependencies = [
  "organelle-host",

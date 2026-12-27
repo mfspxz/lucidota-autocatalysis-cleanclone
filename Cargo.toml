@@ -161,6 +161,23 @@ members = [
     "crates/ref-tropical-belief",
     "crates/ref-tropical-maxplus",
     "crates/ref-vfe",
+    "crates/ref-korpus-text",
+    "crates/ref-pheromone",
+    "crates/ref-krampus-brainmap",
+    "crates/ref-ternary-router",
+    "crates/ref-omni-sprint",
+    "crates/ref-krampus-chrono",
+    "crates/ref-percyphon",
+    "crates/ref-clifford-voronoi",
+    "crates/ref-percyphon-comms",
+    "crates/ref-koopman",
+    "crates/ref-ga-ttt",
+    "crates/ref-ssim-vfe",
+    "crates/ref-entropic-damper",
+    "crates/ref-rete-gate",
+    "crates/ref-evolved-caputo-tree",
+    "crates/ref-evolved-hoeffding-gini",
+    "crates/ref-dendritic",
 ]
 resolver = "2"
 
