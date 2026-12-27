@@ -1722,6 +1722,7 @@ dependencies = [
  "ref-template-engine",
  "ref-text-transform",
  "ref-time-oracle",
+ "ref-truth-store",
  "ref-verified-context",
  "serde",
  "serde_json",

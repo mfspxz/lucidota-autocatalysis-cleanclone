@@ -33,6 +33,8 @@
 //!   independence here is process/trust, not code; a golden-vector
 //!   test pins receipt ids so a canon change breaks loudly.
 
+pub mod chain;
+
 use hmac::{Hmac, Mac};
 use organelle_host::{CallVerdict, GrantAuthority, Receipt, ReceiptAnchor};
 use serde::{Deserialize, Serialize};

@@ -8,6 +8,7 @@
 //! CHAIN-CONSISTENT (anyone can append forged records after the
 //! anchored head).
 
+use e2e_consumer::chain::{run_chain, ChainOptions};
 use e2e_consumer::{
     anchor_from_log, append, argv_carries_grant, load_anchor_key, load_grant, load_grant_key, mint,
     sign_anchor, verify_claim, verify_claim_proven, Claim, SignedAnchor, VerifyLevel,
@@ -34,7 +35,13 @@ fn usage() -> ExitCode {
          (PROVEN only with signed anchor + key + receipt seq <= anchor.seq; \
          post-anchor/unsigned/none = CHAIN-CONSISTENT)\n  \
          e2e-consumer anchor --receipt-log <orl1> --out <file> \
-         [--anchor-key-file <600-file>] [--key-id <id>] (unsigned without key: NOT proven-capable)"
+         [--anchor-key-file <600-file>] [--key-id <id>] (unsigned without key: NOT proven-capable)\n  \
+         e2e-consumer chain --spec <chain.json> --out <record.json> \
+         (--base http://127.0.0.1:<port> | --socket <unix.sock>) \
+         [--manifests <organelles.json>] [--receipt-log <orl1>] \
+         [--caller <id>] [--ttl 300] [--key-file <600-file>] \
+         (preflight vs discovery, per-step scoped single-use grants, \
+         fail-closed sequencing, chain record binds payloads+receipt ids)"
     );
     ExitCode::from(2)
 }
@@ -277,6 +284,58 @@ fn main() -> ExitCode {
                     eprintln!("anchor refused: {e}");
                     ExitCode::FAILURE
                 }
+            }
+        }
+        "chain" => {
+            let (Some(spec_path), Some(out)) = (flag(&args, "--spec"), flag(&args, "--out"))
+            else {
+                return usage();
+            };
+            if argv_carries_grant(&args) {
+                eprintln!("refused: --grant on argv leaks via /proc/history; chain mints its own scoped grants from --key-file/env");
+                return ExitCode::from(2);
+            }
+            let spec: serde_json::Value = match std::fs::read_to_string(&spec_path)
+                .map_err(|e| format!("spec {spec_path}: {e}"))
+                .and_then(|raw| {
+                    serde_json::from_str(&raw).map_err(|e| format!("spec is not JSON: {e}"))
+                }) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let key = match load_grant_key(flag(&args, "--key-file").map(PathBuf::from).as_deref())
+            {
+                Ok(k) => k,
+                Err(e) => {
+                    eprintln!("chain refused: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let opts = ChainOptions {
+                base: flag(&args, "--base"),
+                socket: flag(&args, "--socket").map(PathBuf::from),
+                manifests: flag(&args, "--manifests").map(PathBuf::from),
+                receipt_log: flag(&args, "--receipt-log").map(PathBuf::from),
+                caller: flag(&args, "--caller").unwrap_or_else(|| "e2e-consumer-chain".into()),
+                ttl_secs: flag(&args, "--ttl")
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(300),
+            };
+            let record = run_chain(&spec, key, &opts);
+            let json = serde_json::to_string_pretty(&record).unwrap();
+            if let Err(e) = std::fs::write(&out, &json) {
+                eprintln!("chain record write {out}: {e}");
+                return ExitCode::FAILURE;
+            }
+            println!("{json}");
+            if record["verdict"] == serde_json::json!("ok") {
+                ExitCode::SUCCESS
+            } else {
+                eprintln!("chain verdict: {} (record: {out})", record["verdict"]);
+                ExitCode::FAILURE
             }
         }
         _ => usage(),

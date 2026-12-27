@@ -70,7 +70,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 41] = [
+pub const FULL36_CODONS: [&str; 42] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -80,15 +80,16 @@ pub const FULL36_CODONS: [&str; 41] = [
     "pf", // publication fence (guardwire-graph), shared ledger path, per-call approval
     "wg", // WRECK governor: decide()/complete_merge() authority, sealed verdicts
     "wp", // WRECK ports: git workspaces + token custody, capability-gated ops
+    "ts", // truth-store: content-hash-ID upsert/read (was unregistered)
     "oj",
 ];
 
-/// The declared profile delta: codons Full36 registers that Mcp13 does
-/// not. The codon-set equality test pins
+/// The declared profile delta (29): codons Full36 registers that Mcp13
+/// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 28] = [
+pub const FULL_ONLY_CODONS: [&str; 29] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
-    "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp",
+    "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -552,6 +553,10 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         })?;
         reg!("wg", wreck_govern::govern_organelle_with_key(seal_key));
         reg!("wp", wreck_ports::ports_organelle());
+        // ts: truth-store, plain organelle (in-memory; upsert is
+        // Write+ts.write in-manifest). Was one of three organelles
+        // outside the membrane; registering closes that gap.
+        reg!("ts", ref_truth_store::organelle());
     }
     // Ontology judge last in both profiles. Production: empty or
     // provisioned store. Fixture only via build_fixture_host.
