@@ -35,7 +35,8 @@
         "required": [
           "prior",
           "likelihood",
-          "false_positive"
+          "false_positive",
+          "log_vals"
         ],
         "type": "object"
       }
