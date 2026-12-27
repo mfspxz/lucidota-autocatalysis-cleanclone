@@ -77,6 +77,7 @@ ref-hoeffding = { path = "../ref-hoeffding" }
 ref-bandit = { path = "../ref-bandit" }
 ref-entropy = { path = "../ref-entropy" }
 ref-gini = { path = "../ref-gini" }
+ref-capability-gap = { path = "../ref-capability-gap" }
 ref-bayes = { path = "../ref-bayes" }
 ref-fold-change = { path = "../ref-fold-change" }
 ref-doomsday = { path = "../ref-doomsday" }

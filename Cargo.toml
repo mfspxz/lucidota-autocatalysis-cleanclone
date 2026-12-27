@@ -97,6 +97,7 @@ members = [
     "crates/ref-bandit",
     "crates/ref-entropy",
     "crates/ref-gini",
+    "crates/ref-capability-gap",
     "crates/ref-bayes",
     "crates/ref-fold-change",
     "crates/ref-doomsday",

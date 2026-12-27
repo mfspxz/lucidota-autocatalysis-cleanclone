@@ -73,7 +73,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 116] = [
+pub const FULL36_CODONS: [&str; 117] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -92,20 +92,21 @@ pub const FULL36_CODONS: [&str; 116] = [
     "sl", // slop-scan (Q6: was bin-only, zero revdeps)
     "oj",
     "bc", "ca", "ch", "ck", "cf", "le", "fi", "hb", "it", "ph", "po", "rs", "rc", "sr", "tm", "tn", "lf", // algo batch5: bayes-claim/capybara/chelydrid/cockpit/counterfactual/leader-election/fisher/honeybee/infotaxis/physarum/possum/rsa/runtime-caps/serpentina/temporal-motifs/thanatosis/label-foundry
-    "mp", "pk", "rb", "wa", "dh", "ec", "sh", "xg", "eb", "iv", "pz", "ta", "td", "tr", "hu", "sg", "tl", // algo batch6: model-pool/poikilotherm/rbf-surrogate/workshare/decision-hygiene/epistemic/shap/xgboost/endpoint-breaker/indy-vector/pathsig-sheaf/lens-audit/tri-conduit/lens-router/hard-truth/path-signature/ttt-linear
+    "mp", "pk", "rb", "wa", "dh", "ec", "sh", "xg", "eb", "iv", "pz", "ta", "td", "tr", "hu", "sg", "tl", "ga", // ga: capability-gap (lane W, capability 297)
+    // algo batch6 cont.: // algo batch6: model-pool/poikilotherm/rbf-surrogate/workshare/decision-hygiene/epistemic/shap/xgboost/endpoint-breaker/indy-vector/pathsig-sheaf/lens-audit/tri-conduit/lens-router/hard-truth/path-signature/ttt-linear
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 103] = [
+pub const FULL_ONLY_CODONS: [&str; 104] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
     "mo", "t3", "re", "mh", "hd", "ho", "ba", "wf", "sl",
     "en", "gi", "by", "fd", "dc", "nl", "sw", "dp", "mt", "vo", "rg", "si", "pd", "sn",
     "bc", "ca", "ch", "ck", "cf", "le", "fi", "hb", "it", "ph", "po", "rs", "rc", "sr", "tm", "tn", "lf",
-    "mp", "pk", "rb", "wa", "dh", "ec", "sh", "xg", "eb", "iv", "pz", "ta", "td", "tr", "hu", "sg", "tl",
+    "mp", "pk", "rb", "wa", "dh", "ec", "sh", "xg", "eb", "iv", "pz", "ta", "td", "tr", "hu", "sg", "tl", "ga",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -652,6 +653,8 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("hu", ref_hard_truth::organelle());
         reg!("sg", ref_path_signature::organelle());
         reg!("tl", ref_ttt_linear::organelle());
+        // ga: capability-gap detection (lane W, capability 297 acquisition).
+        reg!("ga", ref_capability_gap::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
         // Replaces the organelle-mcp island (no grants/receipts);
         // evaluate_preset/preset_list now grant+receipt gated.
