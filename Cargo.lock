@@ -1692,6 +1692,7 @@ dependencies = [
  "ref-3hop",
  "ref-auc",
  "ref-bandit",
+ "ref-bayes",
  "ref-betweenness",
  "ref-bocpd",
  "ref-breaker-quota",
@@ -1704,13 +1705,17 @@ dependencies = [
  "ref-credential-broker",
  "ref-cusum",
  "ref-device-discovery",
+ "ref-doomsday",
  "ref-edge-worker-shell",
+ "ref-entropy",
  "ref-entropy-source",
  "ref-episodes",
  "ref-epistemic-gate",
  "ref-evidence-gate",
  "ref-file-cas",
+ "ref-fold-change",
  "ref-geo-point",
+ "ref-gini",
  "ref-graph-store",
  "ref-gtfs-rt-decode",
  "ref-hash-seal",
@@ -1727,22 +1732,30 @@ dependencies = [
  "ref-leiden",
  "ref-linkpred",
  "ref-mem0-client",
+ "ref-mincost-tree",
  "ref-minhash",
  "ref-model-call",
  "ref-model-call-live",
  "ref-motifs",
+ "ref-nlms",
  "ref-notify",
  "ref-ontology-judge",
  "ref-ontology-terms",
  "ref-pagerank",
  "ref-payout-split",
  "ref-pelt",
+ "ref-perceptual-dedupe",
  "ref-policy-gate",
+ "ref-pruning",
  "ref-rank-fusion",
+ "ref-regret",
  "ref-replay-registry",
  "ref-retrieval-eval",
  "ref-scrape-extract",
+ "ref-semantic-neighbors",
  "ref-slop-scan",
+ "ref-sparse-wta",
+ "ref-ssim",
  "ref-string-sim",
  "ref-template-engine",
  "ref-text-transform",
@@ -1753,6 +1766,7 @@ dependencies = [
  "ref-union-find",
  "ref-verified-context",
  "ref-vf2",
+ "ref-voronoi",
  "serde",
  "serde_json",
  "workflow-organelle",
@@ -2257,6 +2271,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-bayes"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-betweenness"
 version = "1.0.0"
 dependencies = [
@@ -2406,6 +2430,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-doomsday"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-edge-worker-shell"
 version = "1.0.0"
 dependencies = [
@@ -2418,6 +2452,16 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "worker",
+]
+
+[[package]]
+name = "ref-entropy"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2485,7 +2529,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-fold-change"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-geo-point"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-gini"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2695,6 +2759,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-mincost-tree"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-minhash"
 version = "1.0.0"
 dependencies = [
@@ -2743,6 +2817,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-nlms"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2808,6 +2892,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-perceptual-dedupe"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-policy-gate"
 version = "1.0.0"
 dependencies = [
@@ -2821,7 +2915,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-pruning"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-rank-fusion"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-regret"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2866,8 +2980,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-semantic-neighbors"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-slop-scan"
 version = "0.1.0"
+
+[[package]]
+name = "ref-sparse-wta"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-ssim"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "ref-string-sim"
@@ -2975,6 +3120,16 @@ dependencies = [
 
 [[package]]
 name = "ref-vf2"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-voronoi"
 version = "1.0.0"
 dependencies = [
  "organelle-host",

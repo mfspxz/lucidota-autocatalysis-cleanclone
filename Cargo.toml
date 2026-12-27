@@ -95,6 +95,20 @@ members = [
     "crates/ref-hdc",
     "crates/ref-hoeffding",
     "crates/ref-bandit",
+    "crates/ref-entropy",
+    "crates/ref-gini",
+    "crates/ref-bayes",
+    "crates/ref-fold-change",
+    "crates/ref-doomsday",
+    "crates/ref-nlms",
+    "crates/ref-sparse-wta",
+    "crates/ref-pruning",
+    "crates/ref-mincost-tree",
+    "crates/ref-voronoi",
+    "crates/ref-regret",
+    "crates/ref-ssim",
+    "crates/ref-perceptual-dedupe",
+    "crates/ref-semantic-neighbors",
 ]
 resolver = "2"
 
