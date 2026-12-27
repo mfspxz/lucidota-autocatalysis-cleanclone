@@ -121,7 +121,7 @@ fn wg_manifest() -> OrganelleManifest {
                 obj_schema(serde_json::json!({"id": {"type": "string"}}), &["id"])),
             contract("classify", "classify conflicts between two change views under a policy",
                 obj_schema(serde_json::json!({"a": {"type": "object"}, "b": {"type": "object"}, "merged": {"type": "array", "items": {"type": "string"}}, "policy": {"type": "object"}}), &["a", "b", "policy"])),
-            contract("decide", "run the deterministic governor: claim + view -> sealed verdict",
+            contract("decide", "run the deterministic governor: claim + view -> sealed verdict (accept_pending carries verdict_token, required by wp.workspace_merge)",
                 obj_schema(serde_json::json!({"claim": {"type": "object"}, "view": {"type": "object"}, "in_flight": {"type": "array", "items": {"type": "object"}}, "merged": {"type": "array", "items": {"type": "string"}}, "ts": {"type": "string"}}), &["claim", "view"])),
             contract_gated("canon_insert", "insert a canon rule (append-only; supersession via supersedes)",
                 obj_schema(serde_json::json!({"rule": {"type": "object"}}), &["rule"]),
@@ -262,9 +262,28 @@ impl Organelle for GovernOrganelle {
                     .decide(&mut claim, &view, &in_flight, &merged, &ts)
                     .map_err(failed)?
                 {
-                    DecideOutcome::AcceptPending { draft } => Ok(
-                        serde_json::json!({"outcome": "accept_pending", "record": to_json(&draft)?}),
-                    ),
+                    DecideOutcome::AcceptPending { draft } => {
+                        // Q3: the accept draft is UNSEALED (sealing
+                        // normally happens post-merge in
+                        // complete_merge), so wp had nothing
+                        // unforgeable to check and merged on a raw
+                        // claim. Seal a pre-merge copy as the verdict
+                        // token: wp.workspace_merge requires it,
+                        // verifies the envelope under the shared seal
+                        // key, binds change_id/base/head, and consumes
+                        // it single-use. `record` stays the unsealed
+                        // draft for complete_merge-shaped consumers.
+                        let mut token = draft.clone();
+                        token
+                            .seal(&self.seal_key, "wreck-govern", &ts)
+                            .map_err(failed)?;
+                        token.verify_receipt_with(&self.seal_key).map_err(failed)?;
+                        Ok(serde_json::json!({
+                            "outcome": "accept_pending",
+                            "record": to_json(&draft)?,
+                            "verdict_token": to_json(&token)?,
+                        }))
+                    }
                     DecideOutcome::Decided(rec) => {
                         Ok(serde_json::json!({"outcome": "decided", "record": to_json(&rec)?}))
                     }
@@ -395,5 +414,49 @@ mod tests {
 
         let n = host.verify_chain().expect("receipt chain must verify");
         assert!(n >= 6, "expected >=6 receipts, got {n}");
+    }
+
+    #[test]
+    fn decide_accept_pending_carries_sealed_verdict_token() {
+        // Q3: wp.workspace_merge requires this token; it must be a
+        // sealed Accept DecisionRecord bound to the claim, verifiable
+        // under the seal key, while `record` stays the unsealed draft.
+        let host = Host::new();
+        host.register(govern_organelle_with_key([0xab; 32])).unwrap();
+        let ctx = CallContext::new("wg-q3", caps());
+        let base = "a".repeat(40);
+        let head = "b".repeat(40);
+        let claim = serde_json::json!({
+            "change_id": "chg-9", "agent_id": "agent-9", "task_id": "t-1",
+            "base": base, "head": head, "intent": "test",
+            "scope": [{"kind": "file", "path": "a.txt"}],
+            "claims": [{"id": "C1", "statement": "safe", "kind": "preserves_api"}],
+            "evidence": [{"id": "C1-E1", "kind": "test",
+                          "reference": "C1: ran", "digest": "sha256:abc"}],
+            "dependencies": [], "status": "PROPOSED",
+        });
+        let view = serde_json::json!({
+            "change_id": "chg-9",
+            "files": [{"path": "a.txt", "added": [[1, 2]], "removed": []}],
+            "symbols": [], "invariants": [], "contracts": [], "dependencies": [],
+        });
+        let d = host
+            .call(&ctx, "wg", "decide", serde_json::json!({
+                "claim": claim, "view": view, "in_flight": [], "merged": [],
+                "ts": "2026-12-26T00:00:00Z",
+            }))
+            .expect("decide");
+        assert_eq!(d.output["outcome"], "accept_pending", "{}", d.output);
+        let token: wreck_protocol::DecisionRecord =
+            serde_json::from_value(d.output["verdict_token"].clone()).unwrap();
+        assert_eq!(token.verdict, wreck_protocol::Verdict::Accept);
+        assert_eq!(token.change_id, "chg-9");
+        assert_eq!(token.base.as_str(), base);
+        assert_eq!(token.head.as_str(), head);
+        assert!(token.merge.is_none());
+        token.verify_receipt_with(&[0xab; 32]).expect("token seals verify");
+        assert!(token.verify_receipt_with(&[0xcd; 32]).is_err());
+        // Draft record remains unsealed for complete_merge consumers.
+        assert_eq!(d.output["record"]["receipt"], serde_json::json!({}));
     }
 }

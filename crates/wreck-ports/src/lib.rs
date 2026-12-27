@@ -20,7 +20,7 @@ use tempfile::TempDir;
 use wreck_adapters::local::{LocalGit, LocalMergePort};
 use wreck_adapters::token_custodian::{Adjudication, MintedToken, Minter, TokenCustodian};
 use wreck_governor::MergePort;
-use wreck_protocol::{ChangeClaim, ScopeItem, Sha};
+use wreck_protocol::{ChangeClaim, DecisionRecord, ScopeItem, Sha, Verdict};
 
 // ---------------------------------------------------------------------------
 // shared helpers
@@ -214,10 +214,10 @@ fn wp_manifest() -> OrganelleManifest {
             ),
             contract_gated(
                 "workspace_merge",
-                "execute the merge port for a claim -> new SHA",
+                "execute the merge port for a claim -> new SHA; requires sealed wg verdict_token (accept, bound to claim, single-use)",
                 obj_schema(
-                    serde_json::json!({"ws": {"type": "string"}, "claim": {"type": "object"}}),
-                    &["ws", "claim"],
+                    serde_json::json!({"ws": {"type": "string"}, "claim": {"type": "object"}, "verdict_token": {"type": "object"}}),
+                    &["ws", "claim", "verdict_token"],
                 ),
                 MutationClass::Write,
                 "wp.merge",
@@ -256,17 +256,118 @@ pub struct PortsOrganelle {
     manifest: OrganelleManifest,
     workspaces: Mutex<HashMap<String, Workspace>>,
     custodian: TokenCustodian<EphemeralMinter>,
+    /// WRECK seal key shared with wg (Q3). `None` = workspace_merge
+    /// always denied: no key, no verdict verification, no merge.
+    seal_key: Option<[u8; 32]>,
+    /// decision_hashes of verdict tokens already consumed (single-use).
+    consumed_verdicts: Mutex<std::collections::HashSet<String>>,
 }
 
+/// Legacy constructor without a seal key: workspace_merge fails
+/// closed. Production composition uses [`ports_organelle_with_key`].
 pub fn ports_organelle() -> Arc<dyn Organelle> {
     Arc::new(PortsOrganelle {
         manifest: wp_manifest(),
         workspaces: Mutex::new(HashMap::new()),
         custodian: TokenCustodian::new(EphemeralMinter, 3600, 300),
+        seal_key: None,
+        consumed_verdicts: Mutex::new(std::collections::HashSet::new()),
+    })
+}
+
+/// Production constructor (Q3): the same explicit seal key wg seals
+/// verdict tokens with, from controlled custody. Never env-read,
+/// never defaulted here.
+pub fn ports_organelle_with_key(key: [u8; 32]) -> Arc<dyn Organelle> {
+    Arc::new(PortsOrganelle {
+        manifest: wp_manifest(),
+        workspaces: Mutex::new(HashMap::new()),
+        custodian: TokenCustodian::new(EphemeralMinter, 3600, 300),
+        seal_key: Some(key),
+        consumed_verdicts: Mutex::new(std::collections::HashSet::new()),
     })
 }
 
 impl PortsOrganelle {
+    /// Q3 gate: a merge executes only under a sealed wg Accept
+    /// verdict token bound to this exact claim, verified under the
+    /// shared seal key, consumed single-use. Every failure is a
+    /// denial with a named reason; nothing merges on a raw claim.
+    fn verify_verdict_token(
+        &self,
+        claim: &ChangeClaim,
+        input: &Value,
+    ) -> Result<(), OrganelleError> {
+        let key = self.seal_key.ok_or_else(|| {
+            failed(
+                "workspace_merge denied: no seal key configured on wp;                  verdict tokens cannot be verified (fail-closed)"
+                    .to_string(),
+            )
+        })?;
+        let token_v = input.get("verdict_token").ok_or_else(|| {
+            failed(
+                "workspace_merge denied: sealed wg verdict_token required                  (run wg.decide first; raw claims do not merge)"
+                    .to_string(),
+            )
+        })?;
+        let token: DecisionRecord = from_json(token_v).map_err(|e| {
+            failed(format!("workspace_merge denied: malformed verdict_token: {e}"))
+        })?;
+        if token.verdict != Verdict::Accept {
+            return Err(failed(format!(
+                "workspace_merge denied: verdict is not Accept ({:?})",
+                token.verdict
+            )));
+        }
+        if token.merge.is_some() {
+            return Err(failed(
+                "workspace_merge denied: verdict_token already carries a merge record"
+                    .to_string(),
+            ));
+        }
+        if token.change_id != claim.change_id
+            || token.base.as_str() != claim.base.as_str()
+            || token.head.as_str() != claim.head.as_str()
+        {
+            return Err(failed(format!(
+                "workspace_merge denied: verdict_token binds {}/{}/{} but claim is {}/{}/{}",
+                token.change_id,
+                token.base.as_str(),
+                token.head.as_str(),
+                claim.change_id,
+                claim.base.as_str(),
+                claim.head.as_str()
+            )));
+        }
+        let fresh = token
+            .compute_hash()
+            .map_err(|e| failed(format!("workspace_merge denied: verdict hash: {e}")))?;
+        if token.decision_hash != fresh {
+            return Err(failed(
+                "workspace_merge denied: verdict_token decision_hash stale (mutated after sealing)"
+                    .to_string(),
+            ));
+        }
+        token.verify_receipt_with(&key).map_err(|e| {
+            failed(format!(
+                "workspace_merge denied: verdict_token seal does not verify: {e}"
+            ))
+        })?;
+        // Single-use: consume before merging, so a failed merge does
+        // not leave a replayable token (re-decide for a fresh one).
+        let mut consumed = self
+            .consumed_verdicts
+            .lock()
+            .map_err(|_| failed("verdict lock poisoned".to_string()))?;
+        if !consumed.insert(token.decision_hash.clone()) {
+            return Err(failed(
+                "workspace_merge denied: verdict_token already consumed (replay)"
+                    .to_string(),
+            ));
+        }
+        Ok(())
+    }
+
     fn ws_mut<F, T>(&self, ws: &str, f: F) -> Result<T, OrganelleError>
     where
         F: FnOnce(&mut Workspace) -> Result<T, String>,
@@ -381,6 +482,7 @@ impl Organelle for PortsOrganelle {
                         .get("claim")
                         .ok_or_else(|| failed("missing claim".to_string()))?,
                 )?;
+                self.verify_verdict_token(&claim, &input)?;
                 self.ws_mut(&ws, |w| {
                     let port = LocalMergePort {
                         baseline: w.git.baseline_path(),
@@ -519,5 +621,123 @@ mod tests {
 
         let n = host.verify_chain().expect("receipt chain must verify");
         assert!(n >= 6, "expected >=6 receipts, got {n}");
+    }
+
+    // -- Q3: verdict-token gate ---------------------------------------
+
+    fn sealed_token(claim: &ChangeClaim, key: &[u8; 32]) -> Value {
+        let mut rec = wreck_protocol::DecisionRecord::draft(
+            claim,
+            Verdict::Accept,
+            vec![],
+            vec![],
+            1,
+            1,
+            0,
+            vec![],
+            wreck_protocol::PolicyResult {
+                pass: true,
+                rule: "default-allow".into(),
+            },
+            "GENESIS",
+        )
+        .unwrap();
+        rec.seal(key, "wreck-govern", "2026-12-26T00:00:00Z").unwrap();
+        serde_json::to_value(&rec).unwrap()
+    }
+
+    #[test]
+    fn merge_requires_sealed_verdict_token() {
+        let key = [0x5au8; 32];
+        let host = Host::new();
+        host.register(ports_organelle_with_key(key)).unwrap();
+        let ctx = CallContext::new("wp-q3", caps());
+        let init = host
+            .call(&ctx, "wp", "workspace_init", serde_json::json!({
+                "ws": "w1", "files": [{"path": "a.txt", "content": "hello"}],
+            }))
+            .unwrap();
+        let base = init.output["base"].as_str().unwrap().to_string();
+        host.call(&ctx, "wp", "workspace_fork",
+                  serde_json::json!({"ws": "w1", "name": "chg-1"})).unwrap();
+        let commit = host
+            .call(&ctx, "wp", "workspace_commit", serde_json::json!({
+                "ws": "w1", "fork": "chg-1", "message": "change a",
+                "files": [{"path": "a.txt", "content": "hello world"}],
+            }))
+            .unwrap();
+        let head = commit.output["head"].as_str().unwrap().to_string();
+        let claim = ChangeClaim::propose(
+            "chg-1", "agent-1", "task-1",
+            Sha::new(&base).unwrap(), Sha::new(&head).unwrap(), "test",
+        )
+        .unwrap();
+        let claim_v = serde_json::to_value(&claim).unwrap();
+
+        // No token: denied, nothing merges.
+        let e = host
+            .call(&ctx, "wp", "workspace_merge",
+                  serde_json::json!({"ws": "w1", "claim": claim_v}))
+            .unwrap_err();
+        // Host input-schema validation rejects first (verdict_token is
+        // required in the contract); handler check is defense in depth.
+        assert!(e.reason.contains("verdict_token"), "{}", e.reason);
+
+        // Token sealed under the wrong key: denied.
+        let forged = sealed_token(&claim, &[0x99u8; 32]);
+        let e = host
+            .call(&ctx, "wp", "workspace_merge", serde_json::json!({
+                "ws": "w1", "claim": claim_v, "verdict_token": forged,
+            }))
+            .unwrap_err();
+        assert!(e.reason.contains("seal does not verify"), "{}", e.reason);
+
+        // Token bound to a different head: denied.
+        let mut other = claim.clone();
+        other.head = Sha::new(&"c".repeat(40)).unwrap();
+        let mismatched = sealed_token(&other, &key);
+        let e = host
+            .call(&ctx, "wp", "workspace_merge", serde_json::json!({
+                "ws": "w1", "claim": claim_v, "verdict_token": mismatched,
+            }))
+            .unwrap_err();
+        assert!(e.reason.contains("binds"), "{}", e.reason);
+
+        // Genuine sealed accept token: merges.
+        let token = sealed_token(&claim, &key);
+        let merged = host
+            .call(&ctx, "wp", "workspace_merge", serde_json::json!({
+                "ws": "w1", "claim": claim_v, "verdict_token": token,
+            }))
+            .expect("sealed accept token merges");
+        assert_eq!(merged.output["merge_sha"].as_str().unwrap().len(), 40);
+
+        // Replay of the same token: denied.
+        let e = host
+            .call(&ctx, "wp", "workspace_merge", serde_json::json!({
+                "ws": "w1", "claim": claim_v, "verdict_token": token,
+            }))
+            .unwrap_err();
+        assert!(e.reason.contains("already consumed"), "{}", e.reason);
+    }
+
+    #[test]
+    fn merge_denied_without_seal_key_configured() {
+        let host = Host::new();
+        host.register(ports_organelle()).unwrap();
+        let ctx = CallContext::new("wp-q3-nokey", caps());
+        let claim = ChangeClaim::propose(
+            "chg-1", "a", "t",
+            Sha::new(&"a".repeat(40)).unwrap(),
+            Sha::new(&"b".repeat(40)).unwrap(), "test",
+        )
+        .unwrap();
+        let e = host
+            .call(&ctx, "wp", "workspace_merge", serde_json::json!({
+                "ws": "w1", "claim": serde_json::to_value(&claim).unwrap(),
+                "verdict_token": sealed_token(&claim, &[0x5au8; 32]),
+            }))
+            .unwrap_err();
+        assert!(e.reason.contains("no seal key"), "{}", e.reason);
     }
 }

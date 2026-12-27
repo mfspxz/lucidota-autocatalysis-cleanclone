@@ -555,7 +555,7 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
             "composition: wreck_seal_key is required for profile full36".to_string()
         })?;
         reg!("wg", wreck_govern::govern_organelle_with_key(seal_key));
-        reg!("wp", wreck_ports::ports_organelle());
+        reg!("wp", wreck_ports::ports_organelle_with_key(seal_key));
         // ts: truth-store, plain organelle (in-memory; upsert is
         // Write+ts.write in-manifest). Was one of three organelles
         // outside the membrane; registering closes that gap.
