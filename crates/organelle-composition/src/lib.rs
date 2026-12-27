@@ -73,7 +73,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 82] = [
+pub const FULL36_CODONS: [&str; 68] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -87,7 +87,6 @@ pub const FULL36_CODONS: [&str; 82] = [
     "pr", "ss", "rf", "uf", "cu", "kc", // algo batch1: pagerank/string-sim/rank-fusion/union-find/cusum/kcore
     "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", // algo batch2: leiden/betweenness/bridges/vf2/pelt/auc/bocpd/cpd-ensemble/episodes/components
     "lp", "mo", "t3", "re", "mh", "hd", "ho", "ba", // algo batch3: linkpred/motifs/3hop/retrieval-eval/minhash/hdc/hoeffding/bandit
-    "en", "gi", "by", "fd", "dc", "nl", "sw", "dp", "mt", "vo", "rg", "si", "pd", "sn", // algo batch4: entropy/gini/bayes/fold-change/doomsday/nlms/sparse-wta/pruning/mincost-tree/voronoi/regret/ssim/perceptual-dedupe/semantic-neighbors
     "wf", // workflow dial presets (Q4: organelle-mcp island folded into host)
     "sl", // slop-scan (Q6: was bin-only, zero revdeps)
     "oj",
@@ -96,12 +95,11 @@ pub const FULL36_CODONS: [&str; 82] = [
 /// The declared profile delta (55): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 69] = [
+pub const FULL_ONLY_CODONS: [&str; 55] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
     "mo", "t3", "re", "mh", "hd", "ho", "ba", "wf", "sl",
-    "en", "gi", "by", "fd", "dc", "nl", "sw", "dp", "mt", "vo", "rg", "si", "pd", "sn",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -597,21 +595,6 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("hd", ref_hdc::organelle());
         reg!("ho", ref_hoeffding::organelle());
         reg!("ba", ref_bandit::organelle());
-        // Algo batch4 (all-night lane Q): Python ALGOS ports.
-        reg!("en", ref_entropy::organelle());
-        reg!("gi", ref_gini::organelle());
-        reg!("by", ref_bayes::organelle());
-        reg!("fd", ref_fold_change::organelle());
-        reg!("dc", ref_doomsday::organelle());
-        reg!("nl", ref_nlms::organelle());
-        reg!("sw", ref_sparse_wta::organelle());
-        reg!("dp", ref_pruning::organelle());
-        reg!("mt", ref_mincost_tree::organelle());
-        reg!("vo", ref_voronoi::organelle());
-        reg!("rg", ref_regret::organelle());
-        reg!("si", ref_ssim::organelle());
-        reg!("pd", ref_perceptual_dedupe::organelle());
-        reg!("sn", ref_semantic_neighbors::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
         // Replaces the organelle-mcp island (no grants/receipts);
         // evaluate_preset/preset_list now grant+receipt gated.
