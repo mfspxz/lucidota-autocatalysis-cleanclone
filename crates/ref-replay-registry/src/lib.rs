@@ -615,7 +615,13 @@ fn manifest() -> OrganelleManifest {
             Contract {
                 op: "present".to_string(),
                 description: "present {seal, now_ms} -> {verdict: first|replay, record}: registers a new seal or detects a replay; the record carries first_seen_ms and the presentation count; now_ms is a required caller input (the registry reads no clock); a new seal at capacity errors as saturated".to_string(),
-                input_schema: obj(&["seal", "now_ms"], vec![prop("seal", "string"), prop("now_ms", "integer"), prop("domain", "string"), prop("caller", "string"), prop("purpose", "string"), prop("artifact_digest", "string")]),
+                // Scope caller is `scope_caller`, not `caller`: `caller`
+                // is a transport envelope key (MCP grant identity claim)
+                // and a contract property of that name collides with it
+                // (AM-12 forwarding guard refuses the call). The handler
+                // still accepts legacy `caller` on transports where the
+                // envelope is separate from the input object.
+                input_schema: obj(&["seal", "now_ms"], vec![prop("seal", "string"), prop("now_ms", "integer"), prop("domain", "string"), prop("scope_caller", "string"), prop("purpose", "string"), prop("artifact_digest", "string")]),
                 mutation_class: write,
                 required_capability: Some("replay.registry".to_string()),
             },
@@ -739,13 +745,27 @@ impl Organelle for ReplayRegistryOrganelle {
                 let now_ms = req_i64(&input, "now_ms")?;
                 // Row 18: any scope field present => all four required,
                 // bound presentation; none => legacy unscoped.
-                let scoped = ["domain", "caller", "purpose", "artifact_digest"]
+                // `scope_caller` is the declared field (`caller` collides
+                // with the MCP envelope); legacy `caller` still accepted
+                // where the transport keeps envelope and input separate.
+                let scoped = ["domain", "scope_caller", "caller", "purpose", "artifact_digest"]
                     .iter()
                     .any(|f| input.get(f).is_some());
                 let verdict = if scoped {
+                    let scope_caller = input
+                        .get("scope_caller")
+                        .or_else(|| input.get("caller"))
+                        .and_then(|v| v.as_str())
+                        .filter(|s| !s.is_empty())
+                        .ok_or_else(|| {
+                            OrganelleError::new(
+                                "rejected",
+                                "missing required input: scope_caller",
+                            )
+                        })?;
                     let scope = SealScope::new(
                         &req_str(&input, "domain")?,
-                        &req_str(&input, "caller")?,
+                        scope_caller,
                         &req_str(&input, "purpose")?,
                         &req_str(&input, "artifact_digest")?,
                     )
