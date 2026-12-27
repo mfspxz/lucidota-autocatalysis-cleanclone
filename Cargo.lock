@@ -1693,14 +1693,19 @@ dependencies = [
  "ref-auc",
  "ref-bandit",
  "ref-bayes",
+ "ref-bayes-claim",
  "ref-betweenness",
  "ref-bocpd",
  "ref-breaker-quota",
  "ref-bridges",
+ "ref-capybara",
  "ref-cf-storage",
+ "ref-chelydrid",
+ "ref-cockpit",
  "ref-code-graph-parse",
  "ref-components",
  "ref-contracts-vm",
+ "ref-counterfactual",
  "ref-cpd-ensemble",
  "ref-credential-broker",
  "ref-cusum",
@@ -1713,6 +1718,7 @@ dependencies = [
  "ref-epistemic-gate",
  "ref-evidence-gate",
  "ref-file-cas",
+ "ref-fisher",
  "ref-fold-change",
  "ref-geo-point",
  "ref-gini",
@@ -1721,12 +1727,16 @@ dependencies = [
  "ref-hash-seal",
  "ref-hdc",
  "ref-hoeffding",
+ "ref-honeybee",
  "ref-http-fetch",
  "ref-https-transport",
+ "ref-infotaxis",
  "ref-json-validate",
  "ref-kcore",
  "ref-keystore",
  "ref-kv-store",
+ "ref-label-foundry",
+ "ref-leader-election",
  "ref-lease-queue",
  "ref-ledger-append",
  "ref-leiden",
@@ -1745,20 +1755,27 @@ dependencies = [
  "ref-payout-split",
  "ref-pelt",
  "ref-perceptual-dedupe",
+ "ref-physarum",
  "ref-policy-gate",
+ "ref-possum",
  "ref-pruning",
  "ref-rank-fusion",
  "ref-regret",
  "ref-replay-registry",
  "ref-retrieval-eval",
+ "ref-rsa",
+ "ref-runtime-caps",
  "ref-scrape-extract",
  "ref-semantic-neighbors",
+ "ref-serpentina",
  "ref-slop-scan",
  "ref-sparse-wta",
  "ref-ssim",
  "ref-string-sim",
  "ref-template-engine",
+ "ref-temporal-motifs",
  "ref-text-transform",
+ "ref-thanatosis",
  "ref-time-oracle",
  "ref-truth-store",
  "ref-typed-commit",
@@ -2281,6 +2298,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-bayes-claim"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-betweenness"
 version = "1.0.0"
 dependencies = [
@@ -2323,6 +2350,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-capybara"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-cf-storage"
 version = "1.0.0"
 dependencies = [
@@ -2334,6 +2371,26 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+]
+
+[[package]]
+name = "ref-chelydrid"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-cockpit"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2381,6 +2438,16 @@ dependencies = [
  "organelle-manifest",
  "serde_json",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "ref-counterfactual"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2529,6 +2596,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-fisher"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-fold-change"
 version = "1.0.0"
 dependencies = [
@@ -2625,6 +2702,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-honeybee"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-http-fetch"
 version = "1.0.0"
 dependencies = [
@@ -2649,6 +2736,16 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
+]
+
+[[package]]
+name = "ref-infotaxis"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2691,6 +2788,26 @@ dependencies = [
 
 [[package]]
 name = "ref-kv-store"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-label-foundry"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-leader-election"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -2902,6 +3019,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-physarum"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-policy-gate"
 version = "1.0.0"
 dependencies = [
@@ -2912,6 +3039,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-possum"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2969,6 +3106,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-rsa"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-runtime-caps"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-scrape-extract"
 version = "1.0.0"
 dependencies = [
@@ -2981,6 +3138,16 @@ dependencies = [
 
 [[package]]
 name = "ref-semantic-neighbors"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-serpentina"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3036,7 +3203,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-temporal-motifs"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-text-transform"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-thanatosis"
 version = "1.0.0"
 dependencies = [
  "organelle-host",

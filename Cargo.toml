@@ -109,6 +109,23 @@ members = [
     "crates/ref-ssim",
     "crates/ref-perceptual-dedupe",
     "crates/ref-semantic-neighbors",
+    "crates/ref-bayes-claim",
+    "crates/ref-capybara",
+    "crates/ref-chelydrid",
+    "crates/ref-cockpit",
+    "crates/ref-counterfactual",
+    "crates/ref-leader-election",
+    "crates/ref-fisher",
+    "crates/ref-honeybee",
+    "crates/ref-infotaxis",
+    "crates/ref-physarum",
+    "crates/ref-possum",
+    "crates/ref-rsa",
+    "crates/ref-runtime-caps",
+    "crates/ref-serpentina",
+    "crates/ref-temporal-motifs",
+    "crates/ref-thanatosis",
+    "crates/ref-label-foundry",
 ]
 resolver = "2"
 

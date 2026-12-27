@@ -73,7 +73,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 82] = [
+pub const FULL36_CODONS: [&str; 99] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -91,17 +91,19 @@ pub const FULL36_CODONS: [&str; 82] = [
     "wf", // workflow dial presets (Q4: organelle-mcp island folded into host)
     "sl", // slop-scan (Q6: was bin-only, zero revdeps)
     "oj",
+    "bc", "ca", "ch", "ck", "cf", "le", "fi", "hb", "it", "ph", "po", "rs", "rc", "sr", "tm", "tn", "lf", // algo batch5: bayes-claim/capybara/chelydrid/cockpit/counterfactual/leader-election/fisher/honeybee/infotaxis/physarum/possum/rsa/runtime-caps/serpentina/temporal-motifs/thanatosis/label-foundry
 ];
 
-/// The declared profile delta (69): codons Full36 registers that Mcp13
+/// The declared profile delta (86): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 69] = [
+pub const FULL_ONLY_CODONS: [&str; 86] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
     "mo", "t3", "re", "mh", "hd", "ho", "ba", "wf", "sl",
     "en", "gi", "by", "fd", "dc", "nl", "sw", "dp", "mt", "vo", "rg", "si", "pd", "sn",
+    "bc", "ca", "ch", "ck", "cf", "le", "fi", "hb", "it", "ph", "po", "rs", "rc", "sr", "tm", "tn", "lf",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -612,6 +614,24 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("si", ref_ssim::organelle());
         reg!("pd", ref_perceptual_dedupe::organelle());
         reg!("sn", ref_semantic_neighbors::organelle());
+        // Algo batch5 (all-night lane R): Python ALGOS ports.
+        reg!("bc", ref_bayes_claim::organelle());
+        reg!("ca", ref_capybara::organelle());
+        reg!("ch", ref_chelydrid::organelle());
+        reg!("ck", ref_cockpit::organelle());
+        reg!("cf", ref_counterfactual::organelle());
+        reg!("le", ref_leader_election::organelle());
+        reg!("fi", ref_fisher::organelle());
+        reg!("hb", ref_honeybee::organelle());
+        reg!("it", ref_infotaxis::organelle());
+        reg!("ph", ref_physarum::organelle());
+        reg!("po", ref_possum::organelle());
+        reg!("rs", ref_rsa::organelle());
+        reg!("rc", ref_runtime_caps::organelle());
+        reg!("sr", ref_serpentina::organelle());
+        reg!("tm", ref_temporal_motifs::organelle());
+        reg!("tn", ref_thanatosis::organelle());
+        reg!("lf", ref_label_foundry::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
         // Replaces the organelle-mcp island (no grants/receipts);
         // evaluate_preset/preset_list now grant+receipt gated.
