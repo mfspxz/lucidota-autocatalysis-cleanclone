@@ -22,7 +22,7 @@ use organelle_manifest::{
 use serde_json::{Map, Value};
 use std::sync::Arc;
 
-use crate::{api::Canon, bm25, store};
+use crate::{api::Canon, bm25, context, deploy, store};
 use crate::store::StoreError;
 
 /// Mirrors main.rs SEARCH_FIELDS (the fields `canon search` matches).
@@ -86,6 +86,13 @@ fn manifest() -> OrganelleManifest {
                 "cn.write"),
             contract("snapshot", "full verified snapshot of all four stores",
                 obj_schema(serde_json::json!({}), &[])),
+            contract("context_receipt", "deterministic engineering context receipt (context::build; reads stores, git HEAD and PL state if present, degrades honestly)",
+                obj_schema(serde_json::json!({"project": {"type": "string"}}), &["project"])),
+            contract_gated("deploy_issue", "issue signed deployment identity manifest (deploy::issue_manifest; TEST-KEY stamp preserved, key read from caller-supplied key_path file, production custody remains operator-gated)",
+                obj_schema(serde_json::json!({"operator_name": {"type": "string"}, "key_path": {"type": "string"}}), &["operator_name", "key_path"]),
+                "cn.deploy"),
+            contract("deploy_verify", "verify deployment identity manifest against local canon state (deploy::verify_manifest; MATCH/MISMATCH/UNKNOWN)",
+                obj_schema(serde_json::json!({"manifest": {"type": "string"}}), &["manifest"])),
         ],
         authority: Authority {
             mutation_class: MutationClass::ReadOnly,
@@ -168,6 +175,30 @@ impl Organelle for CanonOrganelle {
                 let c = open_canon()?;
                 c.snapshot().map_err(store_err)
             }
+            "context_receipt" => {
+                let project = str_in(&input, "project")?;
+                let r = context::build(&project).map_err(store_err)?;
+                Ok(serde_json::json!({"project": project, "context_hash": r.hash, "body": r.body}))
+            }
+            "deploy_issue" => {
+                let operator_name = str_in(&input, "operator_name")?;
+                let key_path = str_in(&input, "key_path")?;
+                let key = deploy::load_signing_key(&key_path)
+                    .map_err(|e| OrganelleError::failed(format!("deploy key: {e}")))?;
+                let manifest = deploy::issue_manifest(&operator_name, &key)
+                    .map_err(|e| OrganelleError::failed(format!("deploy issue: {e}")))?;
+                Ok(serde_json::json!({"manifest": manifest, "key_class": deploy::KEY_CLASS_TEST}))
+            }
+            "deploy_verify" => {
+                let manifest = str_in(&input, "manifest")?;
+                let report = deploy::verify_manifest(&manifest);
+                let verdict = match report.verdict {
+                    deploy::Verdict::Match => "MATCH",
+                    deploy::Verdict::Mismatch => "MISMATCH",
+                    deploy::Verdict::Unknown => "UNKNOWN",
+                };
+                Ok(serde_json::json!({"verdict": verdict, "detail": report.detail}))
+            }
             _ => Err(OrganelleError::not_found(format!("unknown op {op}"))),
         }
     }
@@ -246,6 +277,30 @@ mod tests {
         // unknown id -> clean miss, still receipted
         let miss = host.call(&ctx, "cn", "get", serde_json::json!({"id": "NOPE"})).expect("miss");
         assert_eq!(miss.output["found"], false);
+
+        // context_receipt: deterministic body+hash over the test store
+        let cr = host.call(&ctx, "cn", "context_receipt",
+            serde_json::json!({"project": "wave5-test"})).expect("context_receipt");
+        assert_eq!(cr.output["context_hash"].as_str().unwrap().len(), 64);
+        assert!(cr.output["body"].as_str().unwrap().contains("wave5-test"));
+
+        // deploy_issue/verify roundtrip with an ephemeral TEST key file
+        let key_path = TEST_DIR.get().unwrap().path().join("deploy-test.key");
+        std::fs::write(&key_path, "11".repeat(32)).unwrap();
+        let ctx2 = CallContext::new("cn-test", vec!["cn.write".to_string(), "cn.deploy".to_string()]);
+        let issued = host.call(&ctx2, "cn", "deploy_issue",
+            serde_json::json!({"operator_name": "wave5-test", "key_path": key_path.to_str().unwrap()}))
+            .expect("deploy_issue");
+        let manifest = issued.output["manifest"].as_str().unwrap().to_string();
+        assert!(manifest.contains("TEST-KEY"), "TEST-KEY stamp preserved");
+        let verified = host.call(&ctx, "cn", "deploy_verify",
+            serde_json::json!({"manifest": manifest})).expect("deploy_verify");
+        assert_eq!(verified.output["verdict"], "MATCH", "{:?}", verified.output["detail"]);
+        // tampered manifest must not MATCH
+        let bad = host.call(&ctx, "cn", "deploy_verify",
+            serde_json::json!({"manifest": "{\"signature\":\"00\",\"public_key\":\"00\"}"}))
+            .expect("deploy_verify bad");
+        assert_eq!(bad.output["verdict"], "UNKNOWN");
 
         let n = host.verify_chain().expect("receipt chain must verify");
         assert!(n >= 5, "expected >=5 receipts, got {n}");
