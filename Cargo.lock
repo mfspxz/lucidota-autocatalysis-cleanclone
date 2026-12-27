@@ -1845,6 +1845,7 @@ dependencies = [
  "ref-hard-truth",
  "ref-hash-seal",
  "ref-hdc",
+ "ref-hits",
  "ref-hoeffding",
  "ref-honeybee",
  "ref-http-fetch",
@@ -1872,6 +1873,7 @@ dependencies = [
  "ref-lens-router",
  "ref-linkpred",
  "ref-liquid-time",
+ "ref-lof",
  "ref-ltc",
  "ref-mass-extraction",
  "ref-mem0-client",
@@ -1932,6 +1934,7 @@ dependencies = [
  "ref-ssim-vfe",
  "ref-state-space",
  "ref-string-sim",
+ "ref-subjective-logic",
  "ref-subsequence-mining",
  "ref-template-engine",
  "ref-temporal-motifs",
@@ -3265,6 +3268,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-hits"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-hoeffding"
 version = "1.0.0"
 dependencies = [
@@ -3550,6 +3563,16 @@ dependencies = [
 
 [[package]]
 name = "ref-liquid-time"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-lof"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -4191,6 +4214,16 @@ dependencies = [
  "serde",
  "serde_json",
  "strsim",
+]
+
+[[package]]
+name = "ref-subjective-logic"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

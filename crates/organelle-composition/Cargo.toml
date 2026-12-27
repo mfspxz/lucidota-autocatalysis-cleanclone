@@ -87,6 +87,9 @@ ref-dempster-shafer = { path = "../ref-dempster-shafer" }
 ref-bm25 = { path = "../ref-bm25" }
 ref-benford = { path = "../ref-benford" }
 ref-allen-interval = { path = "../ref-allen-interval" }
+ref-hits = { path = "../ref-hits" }
+ref-lof = { path = "../ref-lof" }
+ref-subjective-logic = { path = "../ref-subjective-logic" }
 ref-bayes = { path = "../ref-bayes" }
 ref-fold-change = { path = "../ref-fold-change" }
 ref-doomsday = { path = "../ref-doomsday" }
