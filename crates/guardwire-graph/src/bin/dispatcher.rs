@@ -7,7 +7,8 @@
 //! (`HOST_BOUNDARY_GRANT_KEY_HEX`, host-boundary's default grant-key
 //! variable), principals and resource policies come from a host-side
 //! config file, and the run side supplies exactly one thing — a
-//! run-request file containing a `ScenarioWork` and nothing else.
+//! run request containing a `ScenarioWork` and nothing else, via
+//! `--request PATH` or `--request -` (stdin; night lane K).
 //! Authority-shaped fields in the request are schema errors at
 //! admission, exactly as the crate's tests prove.
 //!
@@ -3957,12 +3958,28 @@ fn run_mode(args: &Args) -> ExitCode {
         }
     }
 
-    // -- admission: the request file is a ScenarioWork and nothing else --
-    let request_bytes = match std::fs::read(request_path) {
-        Ok(b) => b,
-        Err(e) => {
-            eprintln!("dispatcher: reading {}: {e}", request_path.display());
-            return ExitCode::from(1);
+    // -- admission: the request is a ScenarioWork and nothing else --
+    // Two transports, one admission path (night lane K, rows 62/63/65):
+    // `--request PATH` reads the request file; `--request -` reads the
+    // same request JSON from stdin. Everything downstream (policy,
+    // hooks, admission, seams, receipts) is transport-blind.
+    let request_bytes = if request_path.as_os_str() == "-" {
+        use std::io::Read;
+        let mut buf = Vec::new();
+        match std::io::stdin().lock().read_to_end(&mut buf) {
+            Ok(_) => buf,
+            Err(e) => {
+                eprintln!("dispatcher: reading request from stdin: {e}");
+                return ExitCode::from(1);
+            }
+        }
+    } else {
+        match std::fs::read(request_path) {
+            Ok(b) => b,
+            Err(e) => {
+                eprintln!("dispatcher: reading {}: {e}", request_path.display());
+                return ExitCode::from(1);
+            }
         }
     };
     let mut raw: Value = match serde_json::from_slice(&request_bytes) {
