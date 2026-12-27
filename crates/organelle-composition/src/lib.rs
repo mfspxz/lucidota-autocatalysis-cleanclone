@@ -80,7 +80,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 151] = [
+pub const FULL36_CODONS: [&str; 169] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -103,12 +103,13 @@ pub const FULL36_CODONS: [&str; 151] = [
     // algo batch6 cont.: // algo batch6: model-pool/poikilotherm/rbf-surrogate/workshare/decision-hygiene/epistemic/shap/xgboost/endpoint-breaker/indy-vector/pathsig-sheaf/lens-audit/tri-conduit/lens-router/hard-truth/path-signature/ttt-linear
     "cp", "da", "df", "fh", "je", "ka", "lt", "lc", "mi", "pb", "fx", "rl", "sc", "sd", "mb", "tp", "ve", // algo batch7: caputo/dense-assoc/diffusion/fractional-hdc/jepa/kan/liquid-time/ltc/mistletoe/perceptual-rbf/rectified-flow/rlct/sheaf-cohomology/state-space/tropical-belief/tropical-maxplus/vfe
     "kt", "pm", "kb", "tu", "om", "kh", "py", "cl", "pc", "ko", "gr", "sv", "ed", "rt", "et", "eh", "dn", // algo batch8: korpus-text/pheromone/krampus-brainmap/ternary-router/omni-sprint/krampus-chrono/percyphon/clifford-voronoi/percyphon-comms/koopman/ga-ttt/ssim-vfe/entropic-damper/rete-gate/evolved-caputo-tree/evolved-hoeffding-gini/dendritic
+    "ge", "gc", "dg", "pa", "wc", "dx", "do", "ha", "gu", "bl", "qv", "gt", "o4", "gl", "ag", "ar", "cx", "ek", // algo batch9: groq-env/groq-catalog/groq-delegate/patternalysis/workorder-compiler/seen-dedup/domain-pack/hammer-audit/gauntlet/batch-launcher/quorum-vote/groq-tool/ontology-414/gliner-fallback/algebra/ai-router/compute-router/eventd-kernels
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 138] = [
+pub const FULL_ONLY_CODONS: [&str; 156] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
@@ -118,6 +119,7 @@ pub const FULL_ONLY_CODONS: [&str; 138] = [
     "mp", "pk", "rb", "wa", "dh", "ec", "sh", "xg", "eb", "iv", "pz", "ta", "td", "tr", "hu", "sg", "tl", "ga",
     "cp", "da", "df", "fh", "je", "ka", "lt", "lc", "mi", "pb", "fx", "rl", "sc", "sd", "mb", "tp", "ve",
     "kt", "pm", "kb", "tu", "om", "kh", "py", "cl", "pc", "ko", "gr", "sv", "ed", "rt", "et", "eh", "dn",
+    "ge", "gc", "dg", "pa", "wc", "dx", "do", "ha", "gu", "bl", "qv", "gt", "o4", "gl", "ag", "ar", "cx", "ek",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -737,6 +739,25 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("et", ref_evolved_caputo_tree::organelle());
         reg!("eh", ref_evolved_hoeffding_gini::organelle());
         reg!("dn", ref_dendritic::organelle());
+        // Algo batch9 (all-night lane AA): inventory kernels.
+        reg!("ge", ref_groq_env::organelle());
+        reg!("gc", ref_groq_catalog::organelle());
+        reg!("dg", ref_groq_delegate::organelle());
+        reg!("pa", ref_patternalysis::organelle());
+        reg!("wc", ref_workorder_compiler::organelle());
+        reg!("dx", ref_seen_dedup::organelle());
+        reg!("do", ref_domain_pack::organelle());
+        reg!("ha", ref_hammer_audit::organelle());
+        reg!("gu", ref_gauntlet::organelle());
+        reg!("bl", ref_batch_launcher::organelle());
+        reg!("qv", ref_quorum_vote::organelle());
+        reg!("gt", ref_groq_tool::organelle());
+        reg!("o4", ref_ontology_414::organelle());
+        reg!("gl", ref_gliner_fallback::organelle());
+        reg!("ag", ref_algebra::organelle());
+        reg!("ar", ref_ai_router::organelle());
+        reg!("cx", ref_compute_router::organelle());
+        reg!("ek", ref_eventd_kernels::organelle());
         // ga: capability-gap detection (lane W, capability 297 acquisition).
         reg!("ga", ref_capability_gap::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
