@@ -45,6 +45,7 @@ fn config(dir: &Path, profile: Profile) -> ProductionConfig {
         pl_ledger_path: Some(dir.join("pl-ledger.jsonl")),
         wreck_seal_key: Some([0xab; 32]),
         vc_trust: None,
+        provisioning: organelle_composition::Provisioning::default(),
         evidence_store: EvidenceStore::Empty,
     }
 }

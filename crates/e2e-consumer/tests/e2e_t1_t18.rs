@@ -43,6 +43,7 @@ fn config(dir: &Path) -> ProductionConfig {
         pl_ledger_path: None,
         wreck_seal_key: None,
         vc_trust: None,
+        provisioning: organelle_composition::Provisioning::default(),
         evidence_store: EvidenceStore::Empty,
     }
 }

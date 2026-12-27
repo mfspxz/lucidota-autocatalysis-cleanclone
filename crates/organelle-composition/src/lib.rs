@@ -36,8 +36,15 @@
 
 use organelle_host::{quarantine_path, EgressPolicy, Host, HostRef, RecoveryOutcome};
 
+mod provisioning;
 mod slop;
 mod workflow;
+
+/// Host provisioning enrollment for the fail-closed shells
+/// (`cb`/`cs`/`m0`/`ml`/`dd`); see `provisioning` module docs for
+/// the env seams. Absent enrollment = fail-closed shell;
+/// present-but-bad enrollment refuses startup.
+pub use provisioning::Provisioning;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -198,6 +205,14 @@ pub struct ProductionConfig {
     /// The pinned pubkey is public; the binding is a short-lived
     /// authorization scope — see custody spec.
     pub vc_trust: Option<VerifiedContextTrust>,
+    /// Provisioned variants of the fail-closed shells
+    /// (`cb`/`cs`/`m0`/`ml`/`dd`), enrolled from host config by
+    /// [`production_config_from_env`] or constructed directly.
+    /// `Provisioning::default()` registers every shell fail-closed.
+    /// Only meaningful for [`Profile::Full36`]: supplying any
+    /// provisioning for Mcp13 refuses startup rather than silently
+    /// dropping operator intent.
+    pub provisioning: Provisioning,
     pub evidence_store: EvidenceStore,
 }
 
@@ -243,6 +258,7 @@ struct BuildParams {
     pl_ledger_path: Option<PathBuf>,
     wreck_seal_key: Option<[u8; 32]>,
     vc_trust: Option<VerifiedContextTrust>,
+    provisioning: Provisioning,
     judge_store: JudgeStore,
 }
 
@@ -271,6 +287,12 @@ pub fn build_production_host(cfg: ProductionConfig) -> Result<Arc<Host>, String>
                 .to_string(),
         );
     }
+    if cfg.profile == Profile::Mcp13 && cfg.provisioning.any() {
+        return Err(
+            "production composition: provisioning supplied but profile mcp13 does not register cb/cs/m0/ml/dd; refusing to silently drop enrollment"
+                .to_string(),
+        );
+    }
     if cfg.profile == Profile::Mcp13 && cfg.vc_trust.is_some() {
         return Err(
             "production composition: vc_trust supplied but profile mcp13 does not register vc; refusing to silently drop trust enrollment"
@@ -295,6 +317,7 @@ pub fn build_production_host(cfg: ProductionConfig) -> Result<Arc<Host>, String>
         pl_ledger_path: cfg.pl_ledger_path,
         wreck_seal_key: cfg.wreck_seal_key,
         vc_trust: cfg.vc_trust,
+        provisioning: cfg.provisioning,
         judge_store,
     })
 }
@@ -319,6 +342,9 @@ pub fn build_fixture_host(cfg: FixtureConfig) -> Result<Arc<Host>, String> {
         // Fixture host enrolls no vc trust: fail-closed shell,
         // exactly the historical harness behavior.
         vc_trust: None,
+        // Fixture host enrolls no provisioning: fail-closed shells,
+        // exactly the historical harness behavior.
+        provisioning: Provisioning::default(),
         judge_store: JudgeStore::Fixture(cfg.fixture_store),
     })
 }
@@ -455,6 +481,7 @@ fn build(params: BuildParams) -> Result<Arc<Host>, String> {
             pl_ledger_path: pl_ledger_path.as_deref(),
             wreck_seal_key: params.wreck_seal_key,
             vc_trust: params.vc_trust,
+            provisioning: params.provisioning,
             judge_store: params.judge_store,
         },
     )?;
@@ -468,6 +495,7 @@ struct RegisterParams<'a> {
     pl_ledger_path: Option<&'a std::path::Path>,
     wreck_seal_key: Option<[u8; 32]>,
     vc_trust: Option<VerifiedContextTrust>,
+    provisioning: Provisioning,
     judge_store: JudgeStore,
 }
 
@@ -479,6 +507,7 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         pl_ledger_path,
         wreck_seal_key,
         vc_trust,
+        provisioning,
         judge_store,
     } = params;
     macro_rules! reg {
@@ -508,23 +537,38 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         // provisioned variants are deployment compositions, not host
         // defaults).
         reg!("ks", ref_keystore::organelle());
-        reg!("cb", ref_credential_broker::organelle());
-        reg!("ml", ref_model_call_live::organelle());
+        match &provisioning.cb {
+            Some(org) => reg!("cb", org.clone()),
+            None => reg!("cb", ref_credential_broker::organelle()),
+        }
+        match &provisioning.ml {
+            Some(org) => reg!("ml", org.clone()),
+            None => reg!("ml", ref_model_call_live::organelle()),
+        }
         reg!("ev", ref_evidence_gate::organelle());
         reg!("eg", ref_epistemic_gate::organelle());
         reg!("cv", ref_contracts_vm::organelle());
         // Lane 6 — the remaining 17.
         reg!("bq", ref_breaker_quota::organelle());
-        reg!("cs", ref_cf_storage::organelle());
+        match &provisioning.cs {
+            Some(org) => reg!("cs", org.clone()),
+            None => reg!("cs", ref_cf_storage::organelle()),
+        }
         reg!("cg", ref_code_graph_parse::organelle());
-        reg!("dd", ref_device_discovery::organelle());
+        match &provisioning.dd {
+            Some(org) => reg!("dd", org.clone()),
+            None => reg!("dd", ref_device_discovery::organelle()),
+        }
         reg!("ew", ref_edge_worker_shell::organelle());
         reg!("es", ref_entropy_source::organelle());
         reg!("gs", ref_graph_store::organelle());
         reg!("gd", ref_gtfs_rt_decode::organelle());
         reg!("ht", ref_https_transport::organelle());
         reg!("lq", ref_lease_queue::organelle());
-        reg!("m0", ref_mem0_client::organelle());
+        match &provisioning.m0 {
+            Some(org) => reg!("m0", org.clone()),
+            None => reg!("m0", ref_mem0_client::organelle()),
+        }
         reg!("ot", ref_ontology_terms::organelle());
         reg!("ps", ref_payout_split::organelle());
         reg!("pg", ref_policy_gate::organelle());
@@ -722,6 +766,15 @@ pub struct EnvConfig {
 /// enrollment never downgrades to the shell. Both absent =
 /// no enrollment, `vc` registers as the fail-closed shell.
 /// Trust JSON schema + custody: `docs/VC-TRUST-CUSTODY.md`.
+/// Shell provisioning (optional enrollment, fail-closed, same
+/// discipline): `ORGANELLE_CB_CREDENTIALS_FILE`,
+/// `CF_ACCOUNT_ID`+`CF_API_TOKEN` (+ optional `CF_API_BASE`),
+/// `ORGANELLE_M0_CONFIG_FILE`, `ORGANELLE_ML_ROUTER_CONFIG_FILE`
+/// (+ optional `ORGANELLE_ML_CREDENTIALS_FILE`),
+/// `ORGANELLE_DD_KEYSTORE_FILE` +
+/// `ORGANELLE_DD_KEYSTORE_PASSPHRASE_FILE` + `ORGANELLE_DD_ROLE`.
+/// Absent = the fail-closed shell registers; present-but-bad
+/// refuses startup. See the `provisioning` module docs.
 pub fn production_config_from_env(default_profile: Option<Profile>) -> Result<EnvConfig, String> {
     production_config_from_map(default_profile, &|name| std::env::var(name).ok())
 }
@@ -881,6 +934,7 @@ pub fn production_config_from_map(
             pl_ledger_path,
             wreck_seal_key,
             vc_trust,
+            provisioning: provisioning::provisioning_from_map(get)?,
             evidence_store: EvidenceStore::Empty,
         },
         grant_key_was_random,

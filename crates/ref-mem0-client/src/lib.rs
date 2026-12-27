@@ -817,6 +817,11 @@ impl<T, S: ReceiptSink<Mem0Receipt>> Mem0Client<T, S> {
             .header("Authorization", format!("Token {}", self.key.expose()))
             .timeout_ms(self.config.timeout_ms)
             .max_bytes(self.config.max_response_bytes);
+        // Local fixtures speak plain http; the real API base is
+        // https and never takes this branch (the cf-storage seam).
+        if self.config.base_url.starts_with("http://") {
+            req = req.allow_http(true);
+        }
         if let Some(body) = body {
             req = req
                 .header("Content-Type", "application/json")
