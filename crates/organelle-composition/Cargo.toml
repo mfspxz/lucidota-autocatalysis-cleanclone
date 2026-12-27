@@ -225,6 +225,9 @@ recursive-repr = { path = "../recursive-repr" }
 twotier = { path = "../twotier" }
 # de: fabric-dispatch durable effect log + orphan recovery (rows 49/50).
 fabric-dispatch = { path = "../fabric-dispatch" }
+# gk: graphapp engine/classes/selfcorrect/governor (rows 56-60);
+# governed feature carries the kernel export + organelle surface.
+graphapp = { path = "../graphapp", features = ["governed"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

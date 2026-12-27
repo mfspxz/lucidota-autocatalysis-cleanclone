@@ -1163,6 +1163,8 @@ name = "graphapp"
 version = "0.1.0"
 dependencies = [
  "ontology-core",
+ "organelle-host",
+ "organelle-manifest",
  "ref-guards",
  "serde_json",
 ]
@@ -1832,6 +1834,7 @@ dependencies = [
  "claim-reconciler",
  "cute-city-validator",
  "fabric-dispatch",
+ "graphapp",
  "guardwire-graph",
  "hex",
  "lucidota-core",

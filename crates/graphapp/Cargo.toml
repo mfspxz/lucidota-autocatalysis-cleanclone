@@ -19,12 +19,16 @@ license = "Apache-2.0"
 # classes — never imports the kernel under any configuration, and the
 # default build's dependency tree stays empty.
 [features]
-governed = ["dep:ref-guards", "dep:serde_json"]
+governed = ["dep:ref-guards", "dep:serde_json", "dep:organelle-host", "dep:organelle-manifest"]
 
 [dependencies]
 ontology-core = { path = "../ontology-core" }
 ref-guards = { path = "../ref-guards", optional = true }
 serde_json = { version = "1", optional = true }
+# gk organelle surface (rows 56-60), governed-only: host membrane +
+# manifest; default substrate build stays dependency-free.
+organelle-host = { workspace = true, optional = true }
+organelle-manifest = { workspace = true, optional = true }
 
 [[bin]]
 name = "graphapp-bench"
