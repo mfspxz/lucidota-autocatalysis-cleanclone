@@ -70,7 +70,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 42] = [
+pub const FULL36_CODONS: [&str; 58] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -81,15 +81,18 @@ pub const FULL36_CODONS: [&str; 42] = [
     "wg", // WRECK governor: decide()/complete_merge() authority, sealed verdicts
     "wp", // WRECK ports: git workspaces + token custody, capability-gated ops
     "ts", // truth-store: content-hash-ID upsert/read (was unregistered)
+    "pr", "ss", "rf", "uf", "cu", "kc", // algo batch1: pagerank/string-sim/rank-fusion/union-find/cusum/kcore
+    "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", // algo batch2: leiden/betweenness/bridges/vf2/pelt/auc/bocpd/cpd-ensemble/episodes/components
     "oj",
 ];
 
-/// The declared profile delta (29): codons Full36 registers that Mcp13
+/// The declared profile delta (45): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 29] = [
+pub const FULL_ONLY_CODONS: [&str; 45] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
-    "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts",
+    "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
+    "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -557,6 +560,25 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         // Write+ts.write in-manifest). Was one of three organelles
         // outside the membrane; registering closes that gap.
         reg!("ts", ref_truth_store::organelle());
+        // Algo batch1 (all-night lane E): ReadOnly deterministic
+        // algorithm organelles, no caps, no state.
+        reg!("pr", ref_pagerank::organelle());
+        reg!("ss", ref_string_sim::organelle());
+        reg!("rf", ref_rank_fusion::organelle());
+        reg!("uf", ref_union_find::organelle());
+        reg!("cu", ref_cusum::organelle());
+        reg!("kc", ref_kcore::organelle());
+        // Algo batch2 (all-night lane L): same ReadOnly shape.
+        reg!("ld", ref_leiden::organelle());
+        reg!("bw", ref_betweenness::organelle());
+        reg!("br", ref_bridges::organelle());
+        reg!("vf", ref_vf2::organelle());
+        reg!("pe", ref_pelt::organelle());
+        reg!("au", ref_auc::organelle());
+        reg!("bo", ref_bocpd::organelle());
+        reg!("ce", ref_cpd_ensemble::organelle());
+        reg!("ep", ref_episodes::organelle());
+        reg!("cc", ref_components::organelle());
     }
     // Ontology judge last in both profiles. Production: empty or
     // provisioned store. Fixture only via build_fixture_host.

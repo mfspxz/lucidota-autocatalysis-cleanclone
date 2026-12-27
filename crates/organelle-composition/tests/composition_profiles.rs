@@ -67,7 +67,7 @@ fn mcp13_codon_set_matches_declared() {
 }
 
 #[test]
-fn full36_codon_set_matches_declared_and_delta_is_the_declared_29() {
+fn full36_codon_set_matches_declared_and_delta_is_the_declared_45() {
     let dir_full = tmpdir("full36");
     let dir_mcp = tmpdir("delta-mcp13");
     let full = build_production_host(config(&dir_full, Profile::Full36)).unwrap();
@@ -262,7 +262,7 @@ fn full36_registers_pl_and_mcp13_does_not() {
     assert!(full.registered_codons().iter().any(|c| c == "pf"));
     assert!(full.registered_codons().iter().any(|c| c == "wg"));
     assert!(full.registered_codons().iter().any(|c| c == "wp"));
-    assert_eq!(full.registered_codons().len(), 42);
+    assert_eq!(full.registered_codons().len(), 58);
     assert!(!mcp.registered_codons().iter().any(|c| c == "pl"));
     assert_eq!(mcp.registered_codons().len(), 13);
     cleanup(&dir_full);
