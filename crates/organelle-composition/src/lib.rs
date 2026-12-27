@@ -80,7 +80,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 179] = [
+pub const FULL36_CODONS: [&str; 182] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -105,12 +105,13 @@ pub const FULL36_CODONS: [&str; 179] = [
     "kt", "pm", "kb", "tu", "om", "kh", "py", "cl", "pc", "ko", "gr", "sv", "ed", "rt", "et", "eh", "dn", // algo batch8: korpus-text/pheromone/krampus-brainmap/ternary-router/omni-sprint/krampus-chrono/percyphon/clifford-voronoi/percyphon-comms/koopman/ga-ttt/ssim-vfe/entropic-damper/rete-gate/evolved-caputo-tree/evolved-hoeffding-gini/dendritic
     "ge", "gc", "dg", "pa", "wc", "dx", "do", "ha", "gu", "bl", "qv", "gt", "o4", "gl", "ag", "ar", "cx", "ek", // algo batch9: groq-env/groq-catalog/groq-delegate/patternalysis/workorder-compiler/seen-dedup/domain-pack/hammer-audit/gauntlet/batch-launcher/quorum-vote/groq-tool/ontology-414/gliner-fallback/algebra/ai-router/compute-router/eventd-kernels
     "lv", "gx", "p6", "e6", "rw", "gm", "mx", "ab", "st", "vm", // algo batch10 final: layer-view/graph-diff/p6-dedup/etl-flows/repo-scanner/groq-chat/mass-extraction/abba-discipline/krampus-stickers/model-vram
+    "cy", "sm", "bt", // wave2 lane3 cap298-300
 ];
 
 /// The declared profile delta (103): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 166] = [
+pub const FULL_ONLY_CODONS: [&str; 169] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
@@ -122,6 +123,7 @@ pub const FULL_ONLY_CODONS: [&str; 166] = [
     "kt", "pm", "kb", "tu", "om", "kh", "py", "cl", "pc", "ko", "gr", "sv", "ed", "rt", "et", "eh", "dn",
     "ge", "gc", "dg", "pa", "wc", "dx", "do", "ha", "gu", "bl", "qv", "gt", "o4", "gl", "ag", "ar", "cx", "ek",
     "lv", "gx", "p6", "e6", "rw", "gm", "mx", "ab", "st", "vm",
+    "cy", "sm", "bt", // wave2 lane3 cap298-300: periodicity/subsequence-mining/bounded-capture
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -773,6 +775,9 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("vm", ref_model_vram::organelle());
         // ga: capability-gap detection (lane W, capability 297 acquisition).
         reg!("ga", ref_capability_gap::organelle());
+        reg!("cy", ref_periodicity::organelle());
+        reg!("sm", ref_subsequence_mining::organelle());
+        reg!("bt", ref_bounded_capture::organelle());
         // wf: workflow dial presets behind the host membrane (Q4).
         // Replaces the organelle-mcp island (no grants/receipts);
         // evaluate_preset/preset_list now grant+receipt gated.

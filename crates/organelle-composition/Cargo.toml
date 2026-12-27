@@ -78,6 +78,9 @@ ref-bandit = { path = "../ref-bandit" }
 ref-entropy = { path = "../ref-entropy" }
 ref-gini = { path = "../ref-gini" }
 ref-capability-gap = { path = "../ref-capability-gap" }
+ref-periodicity = { path = "../ref-periodicity" }
+ref-subsequence-mining = { path = "../ref-subsequence-mining" }
+ref-bounded-capture = { path = "../ref-bounded-capture" }
 ref-bayes = { path = "../ref-bayes" }
 ref-fold-change = { path = "../ref-fold-change" }
 ref-doomsday = { path = "../ref-doomsday" }

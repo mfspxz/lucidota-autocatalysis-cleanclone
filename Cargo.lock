@@ -1700,6 +1700,7 @@ dependencies = [
  "ref-bayes-claim",
  "ref-betweenness",
  "ref-bocpd",
+ "ref-bounded-capture",
  "ref-breaker-quota",
  "ref-bridges",
  "ref-capability-gap",
@@ -1813,6 +1814,7 @@ dependencies = [
  "ref-perceptual-rbf",
  "ref-percyphon",
  "ref-percyphon-comms",
+ "ref-periodicity",
  "ref-pheromone",
  "ref-physarum",
  "ref-poikilotherm",
@@ -1843,6 +1845,7 @@ dependencies = [
  "ref-ssim-vfe",
  "ref-state-space",
  "ref-string-sim",
+ "ref-subsequence-mining",
  "ref-template-engine",
  "ref-temporal-motifs",
  "ref-ternary-router",
@@ -2449,6 +2452,17 @@ dependencies = [
  "organelle-manifest",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "ref-bounded-capture"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -3712,6 +3726,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-periodicity"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-pheromone"
 version = "1.0.0"
 dependencies = [
@@ -4018,6 +4042,16 @@ dependencies = [
  "serde",
  "serde_json",
  "strsim",
+]
+
+[[package]]
+name = "ref-subsequence-mining"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
