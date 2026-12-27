@@ -2281,6 +2281,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-cusum"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-device-discovery"
 version = "1.0.0"
 dependencies = [
@@ -2455,6 +2465,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-kcore"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-keystore"
 version = "1.0.0"
 dependencies = [
@@ -2583,6 +2603,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-pagerank"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-payout-split"
 version = "1.0.0"
 dependencies = [
@@ -2603,6 +2633,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-rank-fusion"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2632,6 +2672,17 @@ dependencies = [
 [[package]]
 name = "ref-slop-scan"
 version = "0.1.0"
+
+[[package]]
+name = "ref-string-sim"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "strsim",
+]
 
 [[package]]
 name = "ref-template-engine"
@@ -2694,6 +2745,16 @@ dependencies = [
  "organelle-manifest",
  "organelle-typed",
  "ref-hash-seal",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-union-find"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
  "serde",
  "serde_json",
 ]
