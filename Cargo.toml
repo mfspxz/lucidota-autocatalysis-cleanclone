@@ -57,7 +57,6 @@ members = [
     "crates/ontology-core",
     "crates/receipt-choke",
     "crates/workflow-organelle",
-    "crates/organelle-mcp",
     "crates/graphapp",
     "crates/pl",
     "crates/fabric-types",

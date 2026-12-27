@@ -90,6 +90,9 @@ wreck-ports = { path = "../wreck-ports" }
 organelle-typed = { workspace = true }
 ref-typed-hash = { path = "../ref-typed-hash" }
 ref-typed-commit = { path = "../ref-typed-commit" }
+# wf workflow organelle (Q4 fold-in of organelle-mcp island).
+organelle-manifest = { workspace = true }
+workflow-organelle = { path = "../workflow-organelle" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

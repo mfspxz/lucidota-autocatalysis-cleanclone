@@ -1686,6 +1686,7 @@ dependencies = [
  "guardwire-graph",
  "hex",
  "organelle-host",
+ "organelle-manifest",
  "organelle-typed",
  "pl",
  "ref-3hop",
@@ -1753,6 +1754,7 @@ dependencies = [
  "ref-vf2",
  "serde",
  "serde_json",
+ "workflow-organelle",
  "wreck-govern",
  "wreck-ports",
 ]
@@ -1841,15 +1843,6 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "organelle-mcp"
-version = "0.1.0"
-dependencies = [
- "ontology-core",
- "receipt-choke",
- "workflow-organelle",
 ]
 
 [[package]]

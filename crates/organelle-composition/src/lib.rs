@@ -35,6 +35,8 @@
 //!   production surfaces must not enable.
 
 use organelle_host::{quarantine_path, EgressPolicy, Host, HostRef, RecoveryOutcome};
+
+mod workflow;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -70,7 +72,7 @@ pub const MCP13_CODONS: [&str; 13] = [
 ];
 
 /// Codons registered by [`Profile::Full36`], in registration order.
-pub const FULL36_CODONS: [&str; 66] = [
+pub const FULL36_CODONS: [&str; 67] = [
     "kv", "hf", "tt", "jv", "hs", "to", "gp", "la", "nt", "se", "mc", "fc", // original 12
     "ks", "cb", "ml", "ev", "eg", "cv", // lane-9 credential + integrity-gate shells
     "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq", "m0", "ot", "ps", "pg", "rr", "tj",
@@ -84,17 +86,18 @@ pub const FULL36_CODONS: [&str; 66] = [
     "pr", "ss", "rf", "uf", "cu", "kc", // algo batch1: pagerank/string-sim/rank-fusion/union-find/cusum/kcore
     "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", // algo batch2: leiden/betweenness/bridges/vf2/pelt/auc/bocpd/cpd-ensemble/episodes/components
     "lp", "mo", "t3", "re", "mh", "hd", "ho", "ba", // algo batch3: linkpred/motifs/3hop/retrieval-eval/minhash/hdc/hoeffding/bandit
+    "wf", // workflow dial presets (Q4: organelle-mcp island folded into host)
     "oj",
 ];
 
-/// The declared profile delta (53): codons Full36 registers that Mcp13
+/// The declared profile delta (54): codons Full36 registers that Mcp13
 /// does not. The codon-set equality test pins
 /// `registered(Full36) - registered(Mcp13) == FULL_ONLY_CODONS`.
-pub const FULL_ONLY_CODONS: [&str; 53] = [
+pub const FULL_ONLY_CODONS: [&str; 54] = [
     "ks", "cb", "ml", "ev", "eg", "cv", "bq", "cs", "cg", "dd", "ew", "es", "gs", "gd", "ht", "lq",
     "m0", "ot", "ps", "pg", "rr", "tj", "vc", "cr", "pl", "pf", "wg", "wp", "ts", "pr", "ss",
     "rf", "uf", "cu", "kc", "ld", "bw", "br", "vf", "pe", "au", "bo", "ce", "ep", "cc", "lp",
-    "mo", "t3", "re", "mh", "hd", "ho", "ba",
+    "mo", "t3", "re", "mh", "hd", "ho", "ba", "wf",
 ];
 
 /// The declared codon set for a profile, in registration order.
@@ -590,6 +593,10 @@ fn register_profile(host: &Host, params: RegisterParams) -> Result<(), String> {
         reg!("hd", ref_hdc::organelle());
         reg!("ho", ref_hoeffding::organelle());
         reg!("ba", ref_bandit::organelle());
+        // wf: workflow dial presets behind the host membrane (Q4).
+        // Replaces the organelle-mcp island (no grants/receipts);
+        // evaluate_preset/preset_list now grant+receipt gated.
+        reg!("wf", workflow::organelle());
     }
     // Ontology judge last in both profiles. Production: empty or
     // provisioned store. Fixture only via build_fixture_host.
