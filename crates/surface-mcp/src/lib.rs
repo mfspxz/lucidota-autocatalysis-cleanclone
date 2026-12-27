@@ -34,10 +34,10 @@ pub struct McpTool {
     /// (row 11 scoped discovery) and callable. `None` = no capability
     /// required; still only listed to a verified grant holder.
     pub required_capability: Option<String>,
-    /// C3 annotations projection (requirements + behavior) for this
-    /// tool, surfaced under `_meta` in `tools/list`. `None` unless
-    /// the tool was generated with verified annotations
-    /// ([`generate_tools_annotated`]).
+    /// `_meta` projection for this tool in `tools/list`: always the
+    /// manifest-derived identity/requirements/behavior facts
+    /// ([`manifest_meta`], rows 292/295), overlaid with verified C3
+    /// annotations when generated via [`generate_tools_annotated`].
     pub meta: Option<Value>,
 }
 
@@ -81,6 +81,50 @@ fn with_envelope_fields(schema: &Value) -> Value {
     schema
 }
 
+/// Manifest-derived `_meta` for one tool (nim296 rows 292/295,
+/// night lane L): versioned tool identity (name@version + derived
+/// digest, row 295) and the requirements/behavior facts the
+/// registered manifest itself declares (row 292) — required
+/// capability as the authorization requirement, read-only from the
+/// effective mutation class, declared transports, receipt policy.
+/// Only manifest facts are projected: secrets/metadata requirements
+/// are NOT asserted empty here (unknown is not empty); those arrive
+/// only through verified C3 annotations
+/// ([`generate_tools_annotated`]), which overlay this base.
+fn manifest_meta(m: &organelle_manifest::OrganelleManifest, op: &str) -> Value {
+    let id = m.tool_identity();
+    let (mutation_class, required_capability) = m.authority_for(op);
+    let authorization = match required_capability {
+        Some(cap) => serde_json::json!({
+            "provider_id": "organelle-host",
+            "provider_type": "capability-grant",
+            "oauth2_scopes": [cap],
+        }),
+        None => Value::Null,
+    };
+    serde_json::json!({
+        "identity": {
+            "fqn": id.fqn,
+            "name": id.name,
+            "version": id.version,
+            "digest": id.digest,
+            "codon": m.codon,
+            "op": op,
+        },
+        "requirements": { "authorization": authorization },
+        "behavior": {
+            "read_only": mutation_class == organelle_manifest::MutationClass::ReadOnly,
+            "mutation_class": mutation_class,
+        },
+        "transports": m.transports.iter().map(|t| t.as_str()).collect::<Vec<_>>(),
+        "receipt_policy": {
+            "content_addressed": m.receipt_policy.content_addressed,
+            "algorithm": m.receipt_policy.algorithm,
+            "chain": m.receipt_policy.chain,
+        },
+    })
+}
+
 /// Generate the tool list from currently registered (routed) manifests.
 pub fn generate_tools(host: &Host) -> Vec<McpTool> {
     let mut tools = Vec::new();
@@ -99,7 +143,7 @@ pub fn generate_tools(host: &Host) -> Vec<McpTool> {
                 codon: m.codon.clone(),
                 op: c.op.clone(),
                 required_capability: m.authority_for(&c.op).1.map(|s| s.to_string()),
-                meta: None,
+                meta: Some(manifest_meta(&m, &c.op)),
             });
         }
     }
@@ -130,7 +174,16 @@ pub fn generate_tools_annotated(
             }
             for t in tools.iter_mut().filter(|t| t.codon == m.codon) {
                 if let Some(meta) = ann.tool_meta(&t.op) {
-                    t.meta = Some(meta);
+                    // Overlay verified annotation keys on the
+                    // manifest-derived base; identity survives.
+                    match (&mut t.meta, meta) {
+                        (Some(Value::Object(base)), Value::Object(overlay)) => {
+                            for (k, v) in overlay {
+                                base.insert(k, v);
+                            }
+                        }
+                        (slot, meta) => *slot = Some(meta),
+                    }
                 }
             }
         }
@@ -179,7 +232,7 @@ pub fn generate_tools_typed(dispatcher: &TypedDispatcher) -> Vec<McpTool> {
                 codon: m.base.codon.clone(),
                 op: c.op.clone(),
                 required_capability: m.base.authority_for(&c.op).1.map(|s| s.to_string()),
-                meta: None,
+                meta: Some(manifest_meta(&m.base, &c.op)),
             });
         }
     }
@@ -645,7 +698,12 @@ mod tests {
         assert_eq!(meta["requirements"]["secrets"][0], "api_key");
         assert_eq!(meta["behavior"]["read_only"], false);
         let get = tools.iter().find(|t| t.name == "kv-store.get").unwrap();
-        assert!(get.meta.is_none(), "unannotated op carries no meta");
+        // Unannotated op still carries the manifest-derived base
+        // (identity/requirements, rows 292/295) but no annotation
+        // secrets are asserted for it.
+        let get_meta = get.meta.as_ref().expect("base meta present");
+        assert_eq!(get_meta["identity"]["digest"], id.digest);
+        assert!(get_meta["requirements"].get("secrets").is_none());
         // The tools/list wire shape carries _meta for the annotated tool.
         let list_grant = h.issue_grant("test", vec!["kv.write".to_string()], 300);
         let resp = dispatch(
@@ -666,7 +724,14 @@ mod tests {
             contracts: contracts_for_bad,
         };
         let tools = generate_tools_annotated(&h, &[bad]);
-        assert!(tools.iter().all(|t| t.meta.is_none()));
+        // Unverified annotations never surface: no secrets key on
+        // any tool, while the manifest-derived identity remains.
+        assert!(tools.iter().all(|t| t
+            .meta
+            .as_ref()
+            .map(|m| m["requirements"].get("secrets").is_none()
+                && m["identity"]["digest"].as_str().is_some_and(|d| d.len() == 64))
+            .unwrap_or(false)));
     }
 
     #[test]
