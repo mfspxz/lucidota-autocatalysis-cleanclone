@@ -1,5 +1,9 @@
 //! `luci2ota-layer2` — Ontology, Provenance Memory Graph, 95/5 Workflows, and Data Personas.
 
+
+/// Membrane adapter (feature `membrane`): registry-row wiring over this library.
+#[cfg(feature = "membrane")]
+pub mod organelle;
 pub mod convert;
 pub mod graph;
 pub mod ontology;

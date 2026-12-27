@@ -1,6 +1,10 @@
 //! `luci2ota-layer4` — Pluggable Capability Contract, Deterministic Algorithms,
 //! and Unified Dual-Recall DocForge.
 
+
+/// Membrane adapter (feature `membrane`): registry-row wiring over this library.
+#[cfg(feature = "membrane")]
+pub mod organelle;
 pub mod docforge;
 
 pub use docforge::{compile_manual, CompiledManual, DocError, DocSection};

@@ -38,7 +38,7 @@ pub fn forge_manifest() -> OrganelleManifest {
             required_capability: None,
             granted_capabilities: vec![],
         },
-        transports: vec![Transport::Native, Transport::UnixSocket],
+        transports: Transport::all().to_vec(),
         receipt_policy: ReceiptPolicy {
             content_addressed: true,
             algorithm: RECEIPT_ALGORITHM.to_string(),

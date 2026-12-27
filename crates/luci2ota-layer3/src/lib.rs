@@ -10,6 +10,10 @@
 //! `Done` was minted by `luci2ota_core::gate::Gate::complete` and whose
 //! proof re-verifies at approval time ([`approve_mutation`]).
 
+
+/// Membrane adapter (feature `membrane`): registry-row wiring over this library.
+#[cfg(feature = "membrane")]
+pub mod organelle;
 use luci2ota_core::{
     ContentDigest, Gate, LifecycleState, ObligationSet, PrincipalKind, TernaryVerdict,
 };
