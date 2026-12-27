@@ -1197,6 +1197,10 @@ struct Args {
     stubborn: bool,
     /// Row 65: explicit dogfood-fixture selection (development only).
     fixture: bool,
+    /// Rows 290/291: provider-error mode inputs.
+    provider: Option<String>,
+    status: Option<u16>,
+    retry_after: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -1225,6 +1229,9 @@ fn parse_args() -> Result<Args, String> {
         reason: None,
         stubborn: false,
         fixture: false,
+        provider: None,
+        status: None,
+        retry_after: None,
     };
     let mut i = 2;
     while i < argv.len() {
@@ -1264,6 +1271,15 @@ fn parse_args() -> Result<Args, String> {
                 )
             }
             "--reason" => a.reason = Some(need(flag)?),
+            "--provider" => a.provider = Some(need(flag)?),
+            "--status" => {
+                a.status = Some(
+                    need(flag)?
+                        .parse()
+                        .map_err(|_| "--status must be an HTTP status integer".to_string())?,
+                )
+            }
+            "--retry-after" => a.retry_after = Some(need(flag)?),
             "--stubborn" => a.stubborn = need(flag)? == "true",
             other => return Err(format!("unknown argument {other}")),
         }
@@ -1488,11 +1504,78 @@ fn main() -> ExitCode {
             }
         }
         "cancel" => cancel_mode(&args),
+        // Rows 290/291: typed tool errors + provider adapter tables
+        // as a production consumer surface (night lane M).
+        "provider-error" => provider_error_mode(&args),
         other => {
-            eprintln!("dispatcher: unknown mode {other} (want: run | verify | reconcile | probe | workrun | cancel)");
+            eprintln!("dispatcher: unknown mode {other} (want: run | verify | reconcile | probe | workrun | cancel | provider-error)");
             ExitCode::from(1)
         }
     }
+}
+
+
+/// Rows 290/291 production consumer: normalize one provider failure
+/// through the adapter tables into the typed ToolError contract and
+/// print the agent projection (developer fields absent by
+/// construction). Unknown provider / unplaceable failure is a
+/// governed denial (exit 2), never a guessed kind. With `--ledger`,
+/// the outcome is receipted like every other dispatcher outcome.
+fn provider_error_mode(args: &Args) -> ExitCode {
+    let (Some(provider), Some(status)) = (&args.provider, args.status) else {
+        eprintln!("dispatcher provider-error: needs --provider and --status");
+        return ExitCode::from(1);
+    };
+    let headers: Vec<(&str, &str)> = match &args.retry_after {
+        Some(v) => vec![("retry-after", v.as_str())],
+        None => Vec::new(),
+    };
+    let outcome = guardwire_graph::toolerr::map_provider_error(
+        provider,
+        None,
+        Some(status),
+        &headers,
+        now_secs(),
+    );
+    let (ok, body, word) = match outcome {
+        Some(o) => {
+            let mut e = ToolError::new(
+                o.kind,
+                format!("provider {provider} returned status {status}"),
+            );
+            e.can_retry = o.can_retry;
+            e.retry_after_ms = o.retry_after_ms;
+            e.status_code = Some(status);
+            (
+                true,
+                json!({"ok": true, "provider": provider, "status": status,
+                       "error": e.agent_projection()}),
+                "ProviderErrorMapped",
+            )
+        }
+        None => {
+            let detail = format!(
+                "provider {provider:?} status {status} unplaced by adapter tables"
+            );
+            (
+                false,
+                json!({"ok": false, "provider": provider, "status": status,
+                       "error": ToolError::governed_denial(&detail).agent_projection()}),
+                "Denied",
+            )
+        }
+    };
+    if let Some(ledger) = &args.ledger {
+        let sink = ReceiptSink::new(ledger);
+        let principal = args.principal.clone().unwrap_or_else(|| "dispatcher".into());
+        let run_id = format!("provider-error-{provider}-{status}");
+        if let Err(e) = sink.record_pipeline_outcome(&run_id, &principal, word, &body.to_string()) {
+            eprintln!("dispatcher provider-error: recording outcome: {e}");
+            return ExitCode::from(1);
+        }
+    }
+    println!("{body}");
+    if ok { ExitCode::SUCCESS } else { ExitCode::from(2) }
 }
 
 /// The boundary a host config declares, read minimally by the
