@@ -1693,12 +1693,15 @@ dependencies = [
  "ref-abba-discipline",
  "ref-ai-router",
  "ref-algebra",
+ "ref-allen-interval",
  "ref-auc",
  "ref-bandit",
  "ref-batch-launcher",
  "ref-bayes",
  "ref-bayes-claim",
+ "ref-benford",
  "ref-betweenness",
+ "ref-bm25",
  "ref-bocpd",
  "ref-bounded-capture",
  "ref-breaker-quota",
@@ -2387,6 +2390,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-allen-interval"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-auc"
 version = "1.0.0"
 dependencies = [
@@ -2438,7 +2451,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-benford"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ref-betweenness"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ref-bm25"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
