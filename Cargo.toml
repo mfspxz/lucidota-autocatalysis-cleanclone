@@ -196,6 +196,16 @@ members = [
     "crates/ref-ai-router",
     "crates/ref-compute-router",
     "crates/ref-eventd-kernels",
+    "crates/ref-layer-view",
+    "crates/ref-graph-diff",
+    "crates/ref-p6-dedup",
+    "crates/ref-etl-flows",
+    "crates/ref-repo-scanner",
+    "crates/ref-groq-chat",
+    "crates/ref-mass-extraction",
+    "crates/ref-abba-discipline",
+    "crates/ref-krampus-stickers",
+    "crates/ref-model-vram",
 ]
 resolver = "2"
 

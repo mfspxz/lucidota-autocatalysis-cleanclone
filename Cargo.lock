@@ -1690,6 +1690,7 @@ dependencies = [
  "organelle-typed",
  "pl",
  "ref-3hop",
+ "ref-abba-discipline",
  "ref-ai-router",
  "ref-algebra",
  "ref-auc",
@@ -1731,6 +1732,7 @@ dependencies = [
  "ref-episodes",
  "ref-epistemic",
  "ref-epistemic-gate",
+ "ref-etl-flows",
  "ref-eventd-kernels",
  "ref-evidence-gate",
  "ref-evolved-caputo-tree",
@@ -1744,8 +1746,10 @@ dependencies = [
  "ref-geo-point",
  "ref-gini",
  "ref-gliner-fallback",
+ "ref-graph-diff",
  "ref-graph-store",
  "ref-groq-catalog",
+ "ref-groq-chat",
  "ref-groq-delegate",
  "ref-groq-env",
  "ref-groq-tool",
@@ -1769,8 +1773,10 @@ dependencies = [
  "ref-korpus-text",
  "ref-krampus-brainmap",
  "ref-krampus-chrono",
+ "ref-krampus-stickers",
  "ref-kv-store",
  "ref-label-foundry",
+ "ref-layer-view",
  "ref-leader-election",
  "ref-lease-queue",
  "ref-ledger-append",
@@ -1780,6 +1786,7 @@ dependencies = [
  "ref-linkpred",
  "ref-liquid-time",
  "ref-ltc",
+ "ref-mass-extraction",
  "ref-mem0-client",
  "ref-mincost-tree",
  "ref-minhash",
@@ -1787,6 +1794,7 @@ dependencies = [
  "ref-model-call",
  "ref-model-call-live",
  "ref-model-pool",
+ "ref-model-vram",
  "ref-motifs",
  "ref-nlms",
  "ref-notify",
@@ -1794,6 +1802,7 @@ dependencies = [
  "ref-ontology-414",
  "ref-ontology-judge",
  "ref-ontology-terms",
+ "ref-p6-dedup",
  "ref-pagerank",
  "ref-path-signature",
  "ref-pathsig-sheaf",
@@ -1816,6 +1825,7 @@ dependencies = [
  "ref-rectified-flow",
  "ref-regret",
  "ref-replay-registry",
+ "ref-repo-scanner",
  "ref-rete-gate",
  "ref-retrieval-eval",
  "ref-rlct",
@@ -2338,6 +2348,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-abba-discipline"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-ai-router"
 version = "1.0.0"
 dependencies = [
@@ -2802,6 +2823,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-etl-flows"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-eventd-kernels"
 version = "1.0.0"
 dependencies = [
@@ -2937,6 +2969,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-graph-diff"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-graph-store"
 version = "1.0.0"
 dependencies = [
@@ -2951,6 +2994,17 @@ dependencies = [
 
 [[package]]
 name = "ref-groq-catalog"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-groq-chat"
 version = "1.0.0"
 dependencies = [
  "organelle-host",
@@ -3226,6 +3280,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-krampus-stickers"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-kv-store"
 version = "1.0.0"
 dependencies = [
@@ -3243,6 +3308,17 @@ dependencies = [
  "organelle-manifest",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "ref-layer-view"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -3342,6 +3418,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-mass-extraction"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-mem0-client"
 version = "1.0.0"
 dependencies = [
@@ -3427,6 +3514,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ref-model-vram"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "ref-motifs"
 version = "1.0.0"
 dependencies = [
@@ -3498,6 +3596,17 @@ dependencies = [
  "organelle-manifest",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "ref-p6-dedup"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -3724,6 +3833,17 @@ dependencies = [
  "organelle-host",
  "organelle-manifest",
  "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ref-repo-scanner"
+version = "1.0.0"
+dependencies = [
+ "organelle-host",
+ "organelle-manifest",
  "serde",
  "serde_json",
  "sha2 0.10.9",

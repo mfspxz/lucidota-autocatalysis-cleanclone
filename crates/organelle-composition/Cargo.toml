@@ -176,6 +176,16 @@ ref-algebra = { path = "../ref-algebra" }
 ref-ai-router = { path = "../ref-ai-router" }
 ref-compute-router = { path = "../ref-compute-router" }
 ref-eventd-kernels = { path = "../ref-eventd-kernels" }
+ref-layer-view = { path = "../ref-layer-view" }
+ref-graph-diff = { path = "../ref-graph-diff" }
+ref-p6-dedup = { path = "../ref-p6-dedup" }
+ref-etl-flows = { path = "../ref-etl-flows" }
+ref-repo-scanner = { path = "../ref-repo-scanner" }
+ref-groq-chat = { path = "../ref-groq-chat" }
+ref-mass-extraction = { path = "../ref-mass-extraction" }
+ref-abba-discipline = { path = "../ref-abba-discipline" }
+ref-krampus-stickers = { path = "../ref-krampus-stickers" }
+ref-model-vram = { path = "../ref-model-vram" }
 ref-verified-context = { path = "../ref-verified-context" }
 ref-ontology-judge = { path = "../ref-ontology-judge" }
 claim-reconciler = { path = "../claim-reconciler" }
