@@ -1,4 +1,7 @@
 //! NIM-296 row 30 (C1+C2): signature-earned execution context.
+// Legacy sign/verify are deprecated (Q10); these tests pin their
+// remaining behavior deliberately.
+#![allow(deprecated)]
 use pt_keystore::{KdfParams, KeyRole, Keystore};
 use ref_verified_context::{
     sign_verdict, sign_verdict_bound, verified_context, verify_signed_verdict,

@@ -1,5 +1,8 @@
 //! Proving tests for the composition: the trio working as one system.
 //! Run with `--nocapture` for the printed evidence trail.
+// Legacy sign/verify are deprecated (Q10); these tests pin their
+// remaining behavior deliberately.
+#![allow(deprecated)]
 
 use pt_contracts::contracts::MultiSigWallet;
 use pt_contracts::vm::Vm;

@@ -23,6 +23,10 @@
 
 mod compose;
 
+// Legacy sign/verify re-exported under #[deprecated] (Q10 audit:
+// zero production consumers); allow here so the crate itself is
+// warning-clean while downstream callers get the deprecation.
+#[allow(deprecated)]
 pub use compose::{
     sign_verdict, sign_verdict_bound, verified_context, verify_signed_verdict,
     verify_signed_verdict_bound, verify_signed_verdict_bound_pinned, ComposeError,

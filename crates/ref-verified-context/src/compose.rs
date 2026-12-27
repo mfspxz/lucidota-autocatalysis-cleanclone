@@ -63,6 +63,16 @@ pub struct SignedVerdict {
 
 /// Run nothing, change nothing: take a verdict the gate already produced
 /// and sign it with a keystore key.
+///
+/// DEPRECATED (Q10 consumer audit 2026-12-26): zero production
+/// consumers estate-wide (only this crate's tests and frozen
+/// snapshots of it). The legacy form binds no purpose/caller/op/
+/// expiry, so a signature replays across contexts. Use
+/// [`sign_verdict_bound`] + [`verify_signed_verdict_bound_pinned`].
+#[deprecated(
+    since = "1.0.0",
+    note = "unbound verdict signature replays across contexts; use sign_verdict_bound"
+)]
 pub fn sign_verdict(
     ks: &Keystore,
     role: KeyRole,
@@ -83,6 +93,17 @@ pub fn sign_verdict(
 /// enclosed pubkey over the exact enclosed bytes; only then is the
 /// verdict parsed and returned. A tampered verdict fails here, not at
 /// some later consumer.
+///
+/// DEPRECATED (Q10): self-asserted signer pubkey, no pinned trust
+/// root, no binding/freshness check — a widened-scope verdict minted
+/// anywhere verifies here. Authorization must use
+/// [`verify_signed_verdict_bound_pinned`] (host form: the `vc`
+/// organelle's `verify_signed_verdict_bound` op). Zero production
+/// consumers found estate-wide 2026-12-26.
+#[deprecated(
+    since = "1.0.0",
+    note = "unpinned, unbound verification; use verify_signed_verdict_bound_pinned"
+)]
 pub fn verify_signed_verdict(sv: &SignedVerdict) -> Result<GateVerdict, ComposeError> {
     let pk_bytes: [u8; 32] = hex::decode(&sv.signer_pubkey)
         .map_err(|e| ComposeError::BadHex(e.to_string()))?
@@ -137,7 +158,8 @@ pub fn verified_context(
 // replays across contexts. The bound form signs a domain-separated,
 // length-prefixed payload binding all of those; verification checks
 // the expected context and expiry BEFORE parsing the verdict.
-// Legacy functions remain for existing consumers; new callers use
+// Legacy functions are #[deprecated] (Q10: zero production consumers
+// estate-wide); new callers use
 // the bound form. Signer enrollment pinning is rows 5/47/295.
 // ---------------------------------------------------------------------------
 
